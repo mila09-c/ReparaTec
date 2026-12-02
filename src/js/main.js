@@ -1,73 +1,118 @@
-const ENLACES_NAV = [
-  { texto: 'Inicio', href: '/home.html' },
-  { texto: 'Equipos', href: '/home.html#equipos' },
-  { texto: 'Solicitudes', href: '/home.html#solicitudes' },
-  { texto: 'Contacto', href: '/contact.html' }
-];
+import { obtenerUsuario, cerrarSesion } from './sesion.js'
+import { puedeEntrar } from './permisos.js'
 
-const ENLACES_FOOTER = [
-  { texto: 'Inicio', href: '/home.html' },
-  { texto: 'Contacto', href: '/contact.html' },
-  { texto: 'Iniciar Sesión', href: '/login.html' }
-];
+const usuario = obtenerUsuario()
+const paginaActual = location.pathname.split('/').pop().replace('.html', '')
+const paginasPublicas = ['login', 'registro', 'index', '']
+
+if (!paginasPublicas.includes(paginaActual)) {
+  if (!usuario) {
+    location.replace('login.html')
+    throw new Error('Sin sesión')
+  }
+
+  const rolUsuario = usuario.role ?? usuario.rol
+  if (!puedeEntrar(paginaActual, rolUsuario)) {
+    location.replace('home.html')
+    throw new Error('Sin permiso para esta página')
+  }
+}
+
+export function formatearFecha(fecha) {
+  if (!fecha) return 'N/D'
+  const base = String(fecha).includes('T') ? String(fecha) : `${fecha}T00:00`
+  const d = new Date(base)
+  if (Number.isNaN(d.getTime())) return String(fecha)
+  return d.toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+export function iniciales(nombre) {
+  return String(nombre || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((palabra) => palabra[0])
+    .join('')
+    .toUpperCase() || 'U'
+}
+
+export function crearEtiqueta(texto) {
+  const etiqueta = document.createElement('span')
+  const clase = String(texto).toLowerCase().replace('en ', '').replace(/\s+/g, '-')
+  etiqueta.className = `etiqueta etiqueta-${clase}`
+  etiqueta.textContent = texto
+  return etiqueta
+}
 
 export async function cargarParciales({ mostrarNav = true } = {}) {
-  const headerSlot = document.getElementById('header-container');
-  const footerSlot = document.getElementById('footer-container');
+  const headerCont = document.getElementById('header-container')
+  const footerCont = document.getElementById('footer-container')
 
-  if (headerSlot) {
-    const resHeader = await fetch('/partials/header.html');
-    headerSlot.innerHTML = await resHeader.text();
-    inicializarHeader(mostrarNav);
-  }
-
-  if (footerSlot) {
-    const resFooter = await fetch('/partials/footer.html');
-    footerSlot.innerHTML = await resFooter.text();
-    inicializarFooter();
-  }
-}
-
-function inicializarHeader(mostrarNav) {
-  const navList = document.getElementById('header-nav-links');
-  const sessionBox = document.getElementById('header-user-session');
-
-  if (navList && mostrarNav) {
-    const rutaActual = window.location.pathname;
-    navList.innerHTML = ENLACES_NAV.map((item) => {
-      const activo = rutaActual.endsWith(item.href) ? 'active' : '';
-      return `<li><a href="${item.href}" class="${activo}">${item.texto}</a></li>`;
-    }).join('');
-  }
-
-  if (sessionBox) {
-    const sesion = JSON.parse(localStorage.getItem('sesion') || 'null');
-    if (sesion?.usuario) {
-      sessionBox.innerHTML = `
-        <span>${sesion.usuario.name}</span>
-        <button type="button" class="btn-logout" id="cerrar-sesion">Cerrar sesión</button>
-      `;
-      document.getElementById('cerrar-sesion').addEventListener('click', () => {
-        localStorage.removeItem('sesion');
-        window.location.href = '/login.html';
-      });
-    } else {
-      sessionBox.innerHTML = `<a href="/login.html">Iniciar sesión</a>`;
+  if (headerCont) {
+    try {
+      const res = await fetch('./partials/header.html')
+      if (res.ok) headerCont.innerHTML = await res.text()
+    } catch {
+      // Si el header ya está en el HTML o falla la carga, no rompe el flujo
     }
   }
-}
 
-function inicializarFooter() {
-  const yearSpan = document.getElementById('footer-year');
-  const footerLinks = document.getElementById('footer-links');
-
-  if (yearSpan) {
-    yearSpan.textContent = new Date().getFullYear();
+  if (footerCont) {
+    try {
+      const res = await fetch('./partials/footer.html')
+      if (res.ok) footerCont.innerHTML = await res.text()
+    } catch {
+      // No rompe el flujo si no hay footer parcial
+    }
   }
 
-  if (footerLinks) {
-    footerLinks.innerHTML = ENLACES_FOOTER.map(
-      (link) => `<li><a href="${link.href}">${link.texto}</a></li>`
-    ).join('');
+  if (!mostrarNav) {
+    document.querySelector('.menu')?.setAttribute('hidden', '')
+  }
+
+  const sesionActual = obtenerUsuario()
+  if (sesionActual) {
+    const nombreMostrar =
+      sesionActual.name ??
+      [sesionActual.nombre_usuario ?? sesionActual.Nombre_Usuario, sesionActual.apellido ?? sesionActual.Apellido]
+        .filter(Boolean)
+        .join(' ') ??
+      sesionActual.correo ??
+      sesionActual.email ??
+      'Usuario'
+
+    const elNombre = document.querySelector('#nombre-usuario')
+    const elAvatar = document.querySelector('#avatar-usuario')
+    const btnCerrar = document.querySelector('#cerrar-sesion')
+
+    if (elNombre) elNombre.textContent = nombreMostrar
+    if (elAvatar) elAvatar.textContent = iniciales(nombreMostrar)
+    if (btnCerrar) {
+      btnCerrar.addEventListener('click', (e) => {
+        e.preventDefault()
+        cerrarSesion()
+      })
+    }
+
+    const rolActual = sesionActual.role ?? sesionActual.rol
+    for (const enlace of document.querySelectorAll('.menu a')) {
+      const href = enlace.getAttribute('href')
+      if (!href || href === '#') continue
+      const pagina = href.split('/').pop().split('?')[0].replace('.html', '')
+      if (!puedeEntrar(pagina, rolActual)) {
+        enlace.closest('li')?.remove()
+        enlace.remove()
+      }
+    }
+  }
+
+  const seccion = document.body.dataset.seccion
+  if (seccion) {
+    document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
   }
 }

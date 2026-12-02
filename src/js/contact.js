@@ -1,5 +1,5 @@
-import{cargarParciales} from '/src/js/main.js';
+import { cargarParciales } from './main.js'
 
 document.addEventListener('DOMContentLoaded', async () => {
-    await cargarParciales();
-});
+  await cargarParciales({ mostrarNav: true })
+})

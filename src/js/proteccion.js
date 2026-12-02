@@ -1,41 +1,22 @@
 import { obtenerUsuario } from './sesion.js'
 import { puedeEntrar } from './permisos.js'
 
-const usuario = obtenerUsuario()
+export { formatearFecha, iniciales, crearEtiqueta } from './main.js'
 
-if (!usuario) {
+export function verificarAccesoPagina() {
+  const usuario = obtenerUsuario()
+  if (!usuario) {
     location.replace('login.html')
-    throw new Error('Sin sesión')
-}
+    return false
+  }
 
-const paginaActual = location.pathname.split('/').pop().replace('.html', '')
+  const paginaActual = location.pathname.split('/').pop().replace('.html', '')
+  const rolUsuario = usuario.role ?? usuario.rol
 
-if (!puedeEntrar(paginaActual, usuario.role)) {
+  if (!puedeEntrar(paginaActual, rolUsuario)) {
     location.replace('home.html')
-    throw new Error('Sin permiso para esta página')
-}
+    return false
+  }
 
-export function formatearFecha(fecha) {
-    return new Date(`${fecha}T00:00`).toLocaleDateString('es-MX', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    })
-}
-
-export function iniciales(nombre) {
-    return nombre
-        .split(' ')
-        .slice(0, 2)
-        .map((palabra) => palabra[0])
-        .join('')
-        .toUpperCase()
-}
-
-export function crearEtiqueta(texto) {
-    const etiqueta = document.createElement('span')
-    const clase = texto.toLowerCase().replace('en ', '')
-    etiqueta.className = `etiqueta etiqueta-${clase}`
-    etiqueta.textContent = texto
-    return etiqueta
+  return true
 }

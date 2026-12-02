@@ -1,38 +1,60 @@
-import { cargarParciales } from './main.js';
-import { obtenerEquipos } from './datos_equipo.js';
+import { cargarParciales } from './main.js'
+import { obtenerEquipos } from './datos_equipo.js'
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await cargarParciales({ mostrarNav: true });
+  await cargarParciales({ mostrarNav: true })
 
-  const tbody = document.getElementById('tabla-equipos-body');
-  const equipos = await obtenerEquipos();
+  const tbody = document.getElementById('tabla-equipos-body')
+  if (!tbody) return
 
-  if (!equipos || equipos.length === 0) {
+  try {
+    const equipos = await obtenerEquipos()
+
+    if (!equipos || equipos.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state" style="text-align: center; padding: 2rem;">
+            <p>No hay equipos registrados en el sistema actualmente.</p>
+            <a href="formulario-equipo.html" class="btn-positivo" style="margin-top: 1rem;">Registrar el primer equipo</a>
+          </td>
+        </tr>
+      `
+      return
+    }
+
+    tbody.innerHTML = equipos
+      .map((eq) => {
+        const idEq = eq.ID_Equipo ?? eq.id ?? ''
+        const codInv = eq.Codigo_inventario ?? eq.codigo_inventario ?? 'N/D'
+        const marca = eq.Marca ?? eq.marca ?? ''
+        const modelo = eq.Modelo ?? eq.modelo ?? ''
+        const categoria = eq.Nombre_Categoria ?? eq.nombre_categoria ?? 'Sin categoría'
+        const procesador = eq.Procesador ?? eq.procesador ?? 'N/D'
+        const ram = eq.Memoria_ram ?? eq.memoria_ram ?? 'N/D'
+        const so = eq.Sistema_operativo ?? eq.sistema_operativo ?? 'N/D'
+        const estado = eq.Estado_equipo ?? eq.estado_equipo ?? 'N/D'
+
+        return `
+          <tr>
+            <td><strong>${codInv}</strong></td>
+            <td>${marca} ${modelo} <small style="display:block; opacity:0.75;">${categoria}</small></td>
+            <td>${procesador} / ${ram}</td>
+            <td>${so}</td>
+            <td><span class="estado-pill">${estado}</span></td>
+            <td>
+              <a href="detalle-equipo.html?id=${idEq}" class="btn-accion-tabla">Ver detalle</a>
+            </td>
+          </tr>
+        `
+      })
+      .join('')
+  } catch (error) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state" style="text-align: center; padding: 2rem;">
-          <p>No hay equipos registrados en el sistema actualmente.</p>
-          <a href="/formulario-equipo.html" class="btn-positivo" style="margin-top: 1rem;">Registrar el primer equipo</a>
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  tbody.innerHTML = equipos
-    .map(
-      (eq) => `
-      <tr>
-        <td><strong>${eq.Codigo_inventario}</strong></td>
-        <td>${eq.Marca} ${eq.Modelo} <small style="display:block; opacity:0.75;">${eq.Nombre_Categoria}</small></td>
-        <td>${eq.Procesador || 'N/D'} / ${eq.Memoria_ram || 'N/D'}</td>
-        <td>${eq.Sistema_operativo || 'N/D'}</td>
-        <td><span class="estado-pill">${eq.Estado_equipo}</span></td>
-        <td>
-          <a href="/detalle-equipo.html?id=${eq.ID_Equipo}" class="btn-accion-tabla">Ver detalle</a>
+        <td colspan="6" style="text-align: center; padding: 2rem; color: #b91c1c;">
+          ${error.message || 'Error al cargar equipos.'}
         </td>
       </tr>
     `
-    )
-    .join('');
-});
+  }
+})
