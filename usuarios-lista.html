@@ -1,25 +1,37 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Usuarios — REPARATEC</title>
-    <link rel="stylesheet" href="/src/css/home.css" />
-    <link rel="stylesheet" href="/src/css/usuarios.css" />
-  </head>
-  <body>
-    <div id="header-container"></div>
 
-    <main class="container">
-      <div class="page-header">
-        <div>
-          <h2>GESTIÓN DE USUARIOS</h2>
-          <p class="page-subtitle">Cuentas registradas y roles asignados en el sistema.</p>
-        </div>
-        <a href="/usuario-form.html" class="btn btn-primary">+ Nuevo Usuario</a>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usuarios — REPARATEC</title>
+  <link rel="stylesheet" href="/src/css/home.css" />
+  <link rel="stylesheet" href="/src/css/usuarios.css" />
+</head>
+
+<body>
+  <div id="header-container"></div>
+
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-gestion-usuarios">
+      <div class="welcome-content">
+        <span class="welcome-badge">ADMINISTRACIÓN</span>
+        <h1 id="titulo-gestion-usuarios">GESTIÓN DE USUARIOS</h1>
+        <p>Cuentas registradas y roles asignados en el sistema.</p>
       </div>
+      <div class="welcome-actions">
+        <a href="/usuario-form.html" class="btn-positivo">+ Nuevo Usuario</a>
+      </div>
+    </section>
 
-      <div class="table-responsive section-spacer">
+    <section class="section-spacer" aria-labelledby="subtitulo-tabla-usuarios">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">CUENTAS</span>
+          <h2 class="section-title" id="subtitulo-tabla-usuarios">LISTADO DE USUARIOS</h2>
+        </div>
+      </div>
+      <div class="table-responsive">
         <table class="data-table">
           <thead>
             <tr>
@@ -39,14 +51,15 @@
           No hay usuarios registrados en el sistema.
         </p>
       </div>
+    </section>
 
-      <div class="page-header">
+    <section aria-labelledby="subtitulo-catalogo-roles">
+      <div class="section-header-row">
         <div>
-          <h2>CATÁLOGO DE ROLES</h2>
-          <p class="page-subtitle">Perfiles disponibles según la estructura del sistema.</p>
+          <span class="section-tag">PERFILES</span>
+          <h2 class="section-title" id="subtitulo-catalogo-roles">CATÁLOGO DE ROLES</h2>
         </div>
       </div>
-
       <div class="table-responsive">
         <table class="data-table">
           <thead>
@@ -60,11 +73,13 @@
           <tbody id="tabla-roles-body"></tbody>
         </table>
       </div>
-    </main>
+    </section>
+  </main>
 
-    <div id="footer-container"></div>
+  <div id="footer-container"></div>
 
-    <script type="module" src="/src/js/proteccion.js"></script>
-    <script type="module" src="/src/js/usuarios.js"></script>
-  </body>
+  <script type="module" src="/src/js/proteccion.js"></script>
+  <script type="module" src="/src/js/usuarios.js"></script>
+</body>
+
 </html>
