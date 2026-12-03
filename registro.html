@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crear Cuenta — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/login.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
@@ -25,50 +27,26 @@
       <form id="form-registro" novalidate>
         <div class="form-group">
           <label for="Nombre_Usuario">Nombre(s) *</label>
-          <input
-            type="text"
-            id="Nombre_Usuario"
-            name="Nombre_Usuario"
-            placeholder="Ej. Ana Sofía"
-            required
-          />
+          <input type="text" id="Nombre_Usuario" name="Nombre_Usuario" placeholder="Ej. Ana Sofía" required />
           <span class="error-msg" id="error-Nombre_Usuario"></span>
         </div>
 
         <div class="form-group">
           <label for="Apellido">Apellidos *</label>
-          <input
-            type="text"
-            id="Apellido"
-            name="Apellido"
-            placeholder="Ej. Torres López"
-            required
-          />
+          <input type="text" id="Apellido" name="Apellido" placeholder="Ej. Torres López" required />
           <span class="error-msg" id="error-Apellido"></span>
         </div>
 
         <div class="form-group">
           <label for="Correo">Correo electrónico *</label>
-          <input
-            type="email"
-            id="Correo"
-            name="Correo"
-            placeholder="usuario@reparatec.org"
-            autocomplete="email"
-            required
-          />
+          <input type="email" id="Correo" name="Correo" placeholder="usuario@reparatec.org" autocomplete="email"
+            required />
           <span class="error-msg" id="error-Correo"></span>
         </div>
 
         <div class="form-group">
           <label for="Telefono">Teléfono *</label>
-          <input
-            type="tel"
-            id="Telefono"
-            name="Telefono"
-            placeholder="2221001001"
-            required
-          />
+          <input type="tel" id="Telefono" name="Telefono" placeholder="2221001001" required />
           <span class="error-msg" id="error-Telefono"></span>
         </div>
 
@@ -77,21 +55,19 @@
           <select id="ID_Rol" name="ID_Rol" required>
             <option value="">Selecciona cómo deseas participar...</option>
             <option value="3">Donador (Quiero donar equipos)</option>
-            <option value="4">Beneficiario (Solicito equipos para institución o uso social)</option>
+            <option value="2">Beneficiario (Solicito equipos para institución o uso social)</option>
+            <optgroup label="Opciones para personal de ReparaTec">
+              <option value="1">Administrador (Gestión de usuarios y roles)</option>
+              <option value="4">Técnico (Gestión de equipos y reparaciones)</option>
+            </optgroup>
           </select>
           <span class="error-msg" id="error-ID_Rol"></span>
         </div>
 
         <div class="form-group">
           <label for="Contrasena_hash">Contraseña *</label>
-          <input
-            type="password"
-            id="Contrasena_hash"
-            name="Contrasena_hash"
-            placeholder="Mínimo 6 caracteres"
-            autocomplete="new-password"
-            required
-          />
+          <input type="password" id="Contrasena_hash" name="Contrasena_hash" placeholder="Mínimo 6 caracteres"
+            autocomplete="new-password" required />
           <span class="error-msg" id="error-Contrasena_hash"></span>
         </div>
 
@@ -110,4 +86,5 @@
 
   <script type="module" src="/src/js/registro.js"></script>
 </body>
+
 </html>

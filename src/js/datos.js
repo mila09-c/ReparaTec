@@ -28,9 +28,9 @@ export async function obtenerModulos() {
 export async function obtenerRoles() {
   return [
     { id: 1, nombre: 'admin', descripcion: 'Administrador del sistema', estado: 'Activo' },
-    { id: 2, nombre: 'tecnico', descripcion: 'Diagnóstico y reparación de equipos', estado: 'Activo' },
+    { id: 2, nombre: 'beneficiario', descripcion: 'Consulta y solicitudes', estado: 'Activo' },
     { id: 3, nombre: 'donador', descripcion: 'Registro de donaciones', estado: 'Activo' },
-    { id: 4, nombre: 'beneficiario', descripcion: 'Consulta y solicitudes', estado: 'Activo' },
+    { id: 4, nombre: 'tecnico', descripcion: 'Diagnóstico y reparación de equipos', estado: 'Activo' },
   ]
 }
 
