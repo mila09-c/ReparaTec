@@ -52,3 +52,6 @@ export async function eliminarEquipo(id) {
 export async function obtenerHistorialPorEquipo(idEquipo) {
   return extraerLista(await api.get(`/api/equipos/${idEquipo}/historial`), ['historial', 'historial_equipos'])
 }
+export async function crearDonador(datos) {
+  return await api.post('/api/donadores', datos)
+}
