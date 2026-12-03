@@ -1,36 +1,43 @@
-import { obtenerToken, cerrarSesion } from './sesion.js';
+import { obtenerToken, cerrarSesion } from './sesion.js'
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL
 
 async function request(method, ruta, datos) {
-  const headers = {};
-  if (datos !== undefined) headers['Content-Type'] = 'application/json';
+  const headers = {}
 
-  const token = obtenerToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (datos !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
 
-  let respuesta;
+  const token = obtenerToken()
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  let respuesta
+
   try {
-    respuesta = await fetch(`${API_URL}${ruta}`, {
+      respuesta = await fetch(`${API_URL}${ruta}`, {
       method,
       headers,
       body: datos !== undefined ? JSON.stringify(datos) : undefined,
-    });
+    })
   } catch {
-    throw new Error('No se pudo conectar con el servidor. Intenta de nuevo.');
+    throw new Error('No se pudo conectar con el servidor. Intenta de nuevo.')
   }
 
   if (respuesta.status === 401 && ruta !== '/api/auth/login') {
-    cerrarSesion();
-    throw new Error('Tu sesión expiró.');
+    cerrarSesion()
+    throw new Error('Tu sesión expiró.')
   }
 
-  const contenido = await respuesta.json().catch(() => null);
+  const contenido = await respuesta.json().catch(() => null)
+
   if (!respuesta.ok) {
-    throw new Error(contenido?.message ?? `Error ${respuesta.status}`);
+    throw new Error(contenido?.message ?? `Error ${respuesta.status}`)
   }
 
-  return contenido;
+  return contenido
 }
 
 export const api = {
@@ -38,4 +45,4 @@ export const api = {
   post: (ruta, datos) => request('POST', ruta, datos),
   put: (ruta, datos) => request('PUT', ruta, datos),
   delete: (ruta) => request('DELETE', ruta),
-};
+}
