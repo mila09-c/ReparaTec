@@ -1,31 +1,36 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Evaluacion — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-      <div>
-        <h1 class="section-title" style="margin-bottom: 0.25rem;">EVALUACIONES DE BENEFICIARIOS</h1>
-        <p style="margin: 0; opacity: 0.8;">Seguimiento de funcionamiento y retroalimentación</p>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-evaluaciones">
+      <div class="welcome-content">
+        <span class="welcome-badge">SEGUIMIENTO</span>
+        <h1 id="titulo-evaluaciones">EVALUACIONES DE BENEFICIARIOS</h1>
+        <p>Seguimiento de funcionamiento y retroalimentación.</p>
       </div>
-      <div style="display: flex; gap: 0.75rem;">
+      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
         <a href="/beneficiarios.html" class="module-link">Beneficiarios &rarr;</a>
         <a href="/asignaciones.html" class="module-link">Asignaciones &rarr;</a>
       </div>
-    </div>
+    </section>
 
     <div id="mensaje-estado" style="margin-bottom: 1rem;"></div>
 
-    <section style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+    <section
+      style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
       <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Registrar Evaluación</h2>
-      <form id="form-evaluacion" novalidate style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+      <form id="form-evaluacion" novalidate
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
         <div class="form-group">
           <label for="ID_Beneficiario">Beneficiario *</label>
           <select id="ID_Beneficiario" required>
@@ -76,8 +81,13 @@
       </form>
     </section>
 
-    <section>
-      <h2 class="section-title">LISTADO DE EVALUACIONES</h2>
+    <section aria-labelledby="subtitulo-tabla-evaluaciones">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">RETROALIMENTACIÓN</span>
+          <h2 class="section-title" id="subtitulo-tabla-evaluaciones">LISTADO DE EVALUACIONES</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -101,4 +111,5 @@
   <script type="module" src="/src/js/evaluaciones.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>
