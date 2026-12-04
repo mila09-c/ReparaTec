@@ -1,5 +1,5 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
-import { puedeEntrar } from './permisos.js'
+import { puedeEntrar, normalizarRol } from './permisos.js'
 
 const PAGINAS_PUBLICAS = ['login', 'registro', 'index', '']
 const paginaActual = location.pathname.split('/').pop().replace('.html', '')
@@ -14,12 +14,6 @@ if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
     location.replace('home.html')
     throw new Error('Sin permiso para esta página')
   }
-}
-
-const norm = (v, acentos = true) => {
-  if (!v) return ''
-  const s = String(v).trim().toLowerCase()
-  return acentos ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s
 }
 
 export function formatearFecha(fecha) {
@@ -50,11 +44,14 @@ const el = (tag, { text, html, attrs = {}, ...props } = {}, hijos = []) => {
   return node
 }
 
-export const crearEtiqueta = (texto) =>
-  el('span', {
-    className: `etiqueta etiqueta-${norm(texto, false).replace(/^en\s+/, '').replace(/\s+/g, '-')}`,
-    text: texto,
-  })
+export const crearEtiqueta = (texto) => {
+  const slug = String(texto || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^en\s+/, '')
+    .replace(/\s+/g, '-')
+  return el('span', { className: `etiqueta etiqueta-${slug}`, text: texto })
+}
 
 const ESTADOS = [
   ['estado-pill estado-cancelada', ['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo']],
@@ -62,8 +59,10 @@ const ESTADOS = [
   ['estado-pill estado-info', ['en revision', 'revision', 'asignado', 'asignada']],
 ]
 
-export const claseEstado = (estado = '') =>
-  ESTADOS.find(([, list]) => list.includes(norm(estado)))?.[0] ?? 'estado-pill'
+export const claseEstado = (estado = '') => {
+  const limpio = normalizarRol(estado)
+  return ESTADOS.find(([, list]) => list.includes(limpio))?.[0] ?? 'estado-pill'
+}
 
 const MENU = [
   { texto: 'Inicio', items: [['Inicio', 'home']] },
