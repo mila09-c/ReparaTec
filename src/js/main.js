@@ -1,10 +1,11 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
 import { puedeEntrar } from './permisos.js'
 
+const PAGINAS_PUBLICAS = ['login', 'registro', 'index', '']
 const paginaActual = location.pathname.split('/').pop().replace('.html', '')
 const usuario = obtenerUsuario()
 
-if (!['login', 'registro', 'index', ''].includes(paginaActual)) {
+if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
   if (!usuario) {
     location.replace('login.html')
     throw new Error('Sin sesión')
@@ -13,6 +14,12 @@ if (!['login', 'registro', 'index', ''].includes(paginaActual)) {
     location.replace('home.html')
     throw new Error('Sin permiso para esta página')
   }
+}
+
+function normalizarTexto(valor = '', { quitarAcentos = false } = {}) {
+  const base = String(valor ?? '').toLowerCase().trim()
+  if (!quitarAcentos) return base
+  return base.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 export function formatearFecha(fecha) {
@@ -39,28 +46,31 @@ export function iniciales(nombre) {
 
 export function crearEtiqueta(texto) {
   const etiqueta = document.createElement('span')
-  etiqueta.className = `etiqueta etiqueta-${String(texto).toLowerCase().replace('en ', '').replace(/\s+/g, '-')}`
+  const slug = normalizarTexto(texto).replace(/^en\s+/, '').replace(/\s+/g, '-')
+  etiqueta.className = `etiqueta etiqueta-${slug}`
   etiqueta.textContent = texto
   return etiqueta
 }
 
-export function claseEstado(estado = '') {
-  const limpio = String(estado)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
+const ESTADOS_CLASE = [
+  {
+    clase: 'estado-pill estado-cancelada',
+    valores: ['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo'],
+  },
+  {
+    clase: 'estado-pill estado-pendiente',
+    valores: ['pendiente', 'en proceso', 'proceso', 'regular', 'programada'],
+  },
+  {
+    clase: 'estado-pill estado-info',
+    valores: ['en revision', 'revision', 'asignado', 'asignada'],
+  },
+]
 
-  if (['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo'].includes(limpio)) {
-    return 'estado-pill estado-cancelada'
-  }
-  if (['pendiente', 'en proceso', 'proceso', 'regular', 'programada'].includes(limpio)) {
-    return 'estado-pill estado-pendiente'
-  }
-  if (['en revision', 'revision', 'asignado', 'asignada'].includes(limpio)) {
-    return 'estado-pill estado-info'
-  }
-  return 'estado-pill'
+export function claseEstado(estado = '') {
+  const limpio = normalizarTexto(estado, { quitarAcentos: true })
+  const coincidencia = ESTADOS_CLASE.find((grupo) => grupo.valores.includes(limpio))
+  return coincidencia ? coincidencia.clase : 'estado-pill'
 }
 
 const MENU = [
@@ -126,16 +136,53 @@ function cerrarMenus(excepto = null) {
   }
 }
 
-function crearLink(texto, pagina, clase, activa) {
+function alternarMenu(contenedor, btnSelector) {
+  const abrir = !contenedor.classList.contains('open')
+  cerrarMenus(abrir ? contenedor : null)
+  setOpen(contenedor, btnSelector, abrir)
+}
+
+function crearItemLink(texto, pagina, claseLink, activa) {
+  const li = document.createElement('li')
   const a = document.createElement('a')
   a.href = `/${pagina}.html`
-  a.className = `${clase}${activa === pagina ? ' activo' : ''}`
+  a.className = `${claseLink}${activa === pagina ? ' activo' : ''}`
   a.dataset.pagina = pagina
   a.textContent = texto
-  return a
+  li.appendChild(a)
+  return li
+}
+
+function crearDropdown(grupo, permitidos, activa) {
+  const li = document.createElement('li')
+  li.className = 'nav-item nav-dropdown'
+
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`
+  btn.setAttribute('aria-expanded', 'false')
+  btn.setAttribute('aria-controls', grupo.id)
+  btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
+
+  const submenu = document.createElement('ul')
+  submenu.className = 'nav-submenu'
+  submenu.id = grupo.id
+  for (const [texto, pagina] of permitidos) {
+    submenu.appendChild(crearItemLink(texto, pagina, 'nav-submenu-link', activa))
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    alternarMenu(li, '.nav-dropdown-toggle')
+  })
+
+  li.append(btn, submenu)
+  return li
 }
 
 let eventosListos = false
+
 function enlazarEventos() {
   if (eventosListos) return
   document.addEventListener('click', (e) => {
@@ -143,9 +190,7 @@ function enlazarEventos() {
     if (e.target.closest('.card-dropdown-btn') && card) {
       e.preventDefault()
       e.stopPropagation()
-      const abrir = !card.classList.contains('open')
-      cerrarMenus(abrir ? card : null)
-      setOpen(card, '.card-dropdown-btn', abrir)
+      alternarMenu(card, '.card-dropdown-btn')
       return
     }
     const dentroDeMenu = TIPOS_MENU.some(([sel]) => e.target.closest(sel))
@@ -166,45 +211,17 @@ function renderizarMenu(rolActual) {
   for (const grupo of MENU) {
     if (grupo.tipo === 'link') {
       if (!puedeEntrar(grupo.pagina, rolActual)) continue
-      const li = document.createElement('li')
-      li.className = 'nav-item'
-      li.appendChild(crearLink(grupo.texto, grupo.pagina, 'nav-link', activa))
-      navList.appendChild(li)
+      const item = crearItemLink(grupo.texto, grupo.pagina, 'nav-link', activa)
+      item.classList.add('nav-item')
+      navList.appendChild(item)
       continue
     }
 
-    const permitidos = grupo.items.filter(([, p]) => puedeEntrar(p, rolActual))
+    const permitidos = grupo.items.filter(([, pagina]) => puedeEntrar(pagina, rolActual))
     if (!permitidos.length) continue
-
-    const li = document.createElement('li')
-    li.className = 'nav-item nav-dropdown'
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.className = `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`
-    btn.setAttribute('aria-expanded', 'false')
-    btn.setAttribute('aria-controls', grupo.id)
-    btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
-
-    const submenu = document.createElement('ul')
-    submenu.className = 'nav-submenu'
-    submenu.id = grupo.id
-    for (const [texto, p] of permitidos) {
-      const subLi = document.createElement('li')
-      subLi.appendChild(crearLink(texto, p, 'nav-submenu-link', activa))
-      submenu.appendChild(subLi)
-    }
-
-    btn.addEventListener('click', (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      const abrir = !li.classList.contains('open')
-      cerrarMenus(abrir ? li : null)
-      setOpen(li, '.nav-dropdown-toggle', abrir)
-    })
-
-    li.append(btn, submenu)
-    navList.appendChild(li)
+    navList.appendChild(crearDropdown(grupo, permitidos, activa))
   }
+
   enlazarEventos()
 }
 
@@ -219,34 +236,46 @@ async function cargarParcial(id, ruta) {
   }
 }
 
+function hidratarSesion(sesion) {
+  const nombre =
+    sesion.name ??
+    ([sesion.nombre_usuario ?? sesion.Nombre_Usuario, sesion.apellido ?? sesion.Apellido]
+      .filter(Boolean)
+      .join(' ') ||
+      sesion.correo ||
+      sesion.email ||
+      'Usuario')
+
+  const elNombre = document.querySelector('#nombre-usuario')
+  const elAvatar = document.querySelector('#avatar-usuario')
+  if (elNombre) elNombre.textContent = nombre
+  if (elAvatar) elAvatar.textContent = iniciales(nombre)
+
+  document.querySelector('#cerrar-sesion')?.addEventListener('click', (e) => {
+    e.preventDefault()
+    cerrarSesion()
+  })
+
+  renderizarMenu(sesion.role ?? sesion.rol)
+}
+
 export async function cargarParciales({ mostrarNav = true } = {}) {
   await Promise.all([
     cargarParcial('header-container', './partials/header.html'),
     cargarParcial('footer-container', './partials/footer.html'),
   ])
+
   if (!mostrarNav) document.querySelector('.menu')?.setAttribute('hidden', '')
 
   const sesion = obtenerUsuario()
   if (sesion) {
-    const nombre =
-      sesion.name ??
-      [sesion.nombre_usuario ?? sesion.Nombre_Usuario, sesion.apellido ?? sesion.Apellido].filter(Boolean).join(' ') ??
-      sesion.correo ??
-      sesion.email ??
-      'Usuario'
-    const elNombre = document.querySelector('#nombre-usuario')
-    const elAvatar = document.querySelector('#avatar-usuario')
-    if (elNombre) elNombre.textContent = nombre
-    if (elAvatar) elAvatar.textContent = iniciales(nombre)
-    document.querySelector('#cerrar-sesion')?.addEventListener('click', (e) => {
-      e.preventDefault()
-      cerrarSesion()
-    })
-    renderizarMenu(sesion.role ?? sesion.rol)
+    hidratarSesion(sesion)
   } else {
     enlazarEventos()
   }
 
   const seccion = document.body.dataset.seccion
-  if (seccion) document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
+  if (seccion) {
+    document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
+  }
 }
