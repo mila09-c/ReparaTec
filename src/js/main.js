@@ -1,9 +1,7 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
 import { puedeEntrar } from './permisos.js'
 
-function obtenerPaginaActual() {
-  return location.pathname.split('/').pop().replace('.html', '')
-}
+const obtenerPaginaActual = () => location.pathname.split('/').pop().replace('.html', '')
 
 const usuario = obtenerUsuario()
 const paginaActual = obtenerPaginaActual()
@@ -46,11 +44,8 @@ export function iniciales(nombre) {
 }
 
 export function crearEtiqueta(texto) {
-  const etiqueta = document.createElement('span')
   const clase = String(texto).toLowerCase().replace('en ', '').replace(/\s+/g, '-')
-  etiqueta.className = `etiqueta etiqueta-${clase}`
-  etiqueta.textContent = texto
-  return etiqueta
+  return crearElemento('span', { className: `etiqueta etiqueta-${clase}`, textContent: texto })
 }
 
 export function claseEstado(estado = '') {
@@ -117,46 +112,59 @@ const MENU_CONFIG = [
   },
 ]
 
-const TIPOS_DROPDOWN = [
-  ['.nav-dropdown', '.nav-dropdown-toggle'],
-  ['.card-dropdown', '.card-dropdown-btn'],
+const DESPLEGABLES = [
+  { item: '.nav-dropdown', boton: '.nav-dropdown-toggle' },
+  { item: '.card-dropdown', boton: '.card-dropdown-btn' },
 ]
 
-function cerrarDesplegables(selectorItem, selectorBoton, excepto = null) {
-  for (const item of document.querySelectorAll(`${selectorItem}.open`)) {
-    if (item === excepto) continue
-    item.classList.remove('open')
-    item.querySelector(selectorBoton)?.setAttribute('aria-expanded', 'false')
+function crearElemento(tag, { attrs = {}, ...props } = {}, hijos = []) {
+  const el = document.createElement(tag)
+  Object.assign(el, props)
+  for (const [clave, valor] of Object.entries(attrs)) {
+    el.setAttribute(clave, valor)
+  }
+  if (hijos.length) el.append(...hijos)
+  return el
+}
+
+function setEstadoDesplegable(contenedor, selectorBoton, abierto) {
+  if (!contenedor) return
+  contenedor.classList.toggle('open', abierto)
+  contenedor.querySelector(selectorBoton)?.setAttribute('aria-expanded', String(abierto))
+}
+
+function cerrarMenus({ selectorItem = null, selectorBoton = null, excepto = null } = {}) {
+  const objetivos = selectorItem
+    ? [{ item: selectorItem, boton: selectorBoton }]
+    : DESPLEGABLES
+
+  for (const { item: selItem, boton: selBoton } of objetivos) {
+    for (const el of document.querySelectorAll(`${selItem}.open`)) {
+      if (el !== excepto) setEstadoDesplegable(el, selBoton, false)
+    }
   }
 }
 
-function cerrarTodosLosDesplegables() {
-  for (const [selectorItem, selectorBoton] of TIPOS_DROPDOWN) {
-    cerrarDesplegables(selectorItem, selectorBoton)
-  }
-}
-
-function alternarDesplegable(contenedor, selectorItem, selectorBoton) {
+function alternarDesplegable(contenedor, selItem, selBoton) {
   if (!contenedor) return
   const abrir = !contenedor.classList.contains('open')
-  cerrarDesplegables(selectorItem, selectorBoton, abrir ? contenedor : null)
-  contenedor.classList.toggle('open', abrir)
-  contenedor.querySelector(selectorBoton)?.setAttribute('aria-expanded', String(abrir))
+  cerrarMenus({ selectorItem: selItem, selectorBoton: selBoton, excepto: abrir ? contenedor : null })
+  setEstadoDesplegable(contenedor, selBoton, abrir)
 }
 
 function crearEnlace(texto, pagina, claseBase, paginaActiva) {
-  const a = document.createElement('a')
-  a.href = `/${pagina}.html`
-  a.className = `${claseBase}${paginaActiva === pagina ? ' activo' : ''}`
-  a.dataset.pagina = pagina
-  a.textContent = texto
-  return a
+  return crearElemento('a', {
+    href: `/${pagina}.html`,
+    className: `${claseBase}${paginaActiva === pagina ? ' activo' : ''}`,
+    dataset: { pagina },
+    textContent: texto,
+  })
 }
 
-let eventosMenuInicializados = false
+let eventosMenuListos = false
 
-function inicializarEventosGlobalesMenu() {
-  if (eventosMenuInicializados) return
+function registrarEventosMenu() {
+  if (eventosMenuListos) return
 
   document.addEventListener('click', (e) => {
     const cardBtn = e.target.closest('.card-dropdown-btn')
@@ -167,44 +175,35 @@ function inicializarEventosGlobalesMenu() {
       return
     }
 
-    for (const [selectorItem, selectorBoton] of TIPOS_DROPDOWN) {
-      if (!e.target.closest(selectorItem)) {
-        cerrarDesplegables(selectorItem, selectorBoton)
-      }
+    for (const { item, boton } of DESPLEGABLES) {
+      if (!e.target.closest(item)) cerrarMenus({ selectorItem: item, selectorBoton: boton })
     }
   })
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cerrarTodosLosDesplegables()
+    if (e.key === 'Escape') cerrarMenus()
   })
 
-  eventosMenuInicializados = true
+  eventosMenuListos = true
 }
 
-function crearGrupoDropdown(grupo, rolActual, paginaActiva) {
+function crearDropdownGrupo(grupo, rolActual, paginaActiva) {
   const permitidos = grupo.items.filter(([, pagina]) => puedeEntrar(pagina, rolActual))
   if (!permitidos.length) return null
 
-  const li = document.createElement('li')
-  li.className = 'nav-item nav-dropdown'
-
   const tieneActiva = permitidos.some(([, pagina]) => pagina === paginaActiva)
-  const btn = document.createElement('button')
-  btn.type = 'button'
-  btn.className = `nav-link nav-dropdown-toggle${tieneActiva ? ' activo' : ''}`
-  btn.setAttribute('aria-expanded', 'false')
-  btn.setAttribute('aria-controls', grupo.id)
-  btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
+  const btn = crearElemento('button', {
+    type: 'button',
+    className: `nav-link nav-dropdown-toggle${tieneActiva ? ' activo' : ''}`,
+    attrs: { 'aria-expanded': 'false', 'aria-controls': grupo.id },
+    innerHTML: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+  })
 
-  const submenu = document.createElement('ul')
-  submenu.className = 'nav-submenu'
-  submenu.id = grupo.id
-
-  for (const [texto, pagina] of permitidos) {
-    const subLi = document.createElement('li')
-    subLi.appendChild(crearEnlace(texto, pagina, 'nav-submenu-link', paginaActiva))
-    submenu.appendChild(subLi)
-  }
+  const subHijos = permitidos.map(([texto, pagina]) =>
+    crearElemento('li', {}, [crearEnlace(texto, pagina, 'nav-submenu-link', paginaActiva)])
+  )
+  const submenu = crearElemento('ul', { id: grupo.id, className: 'nav-submenu' }, subHijos)
+  const li = crearElemento('li', { className: 'nav-item nav-dropdown' }, [btn, submenu])
 
   btn.addEventListener('click', (e) => {
     e.preventDefault()
@@ -212,7 +211,6 @@ function crearGrupoDropdown(grupo, rolActual, paginaActiva) {
     alternarDesplegable(li, '.nav-dropdown', '.nav-dropdown-toggle')
   })
 
-  li.append(btn, submenu)
   return li
 }
 
@@ -226,18 +224,16 @@ function construirMenuDesplegable(rolActual) {
   for (const grupo of MENU_CONFIG) {
     if (grupo.tipo === 'link') {
       if (!puedeEntrar(grupo.pagina, rolActual)) continue
-      const li = document.createElement('li')
-      li.className = 'nav-item'
-      li.appendChild(crearEnlace(grupo.texto, grupo.pagina, 'nav-link', paginaActiva))
-      navList.appendChild(li)
+      const enlace = crearEnlace(grupo.texto, grupo.pagina, 'nav-link', paginaActiva)
+      navList.appendChild(crearElemento('li', { className: 'nav-item' }, [enlace]))
       continue
     }
 
-    const grupoLi = crearGrupoDropdown(grupo, rolActual, paginaActiva)
-    if (grupoLi) navList.appendChild(grupoLi)
+    const dropdownLi = crearDropdownGrupo(grupo, rolActual, paginaActiva)
+    if (dropdownLi) navList.appendChild(dropdownLi)
   }
 
-  inicializarEventosGlobalesMenu()
+  registrarEventosMenu()
 }
 
 async function inyectarParcial(idContenedor, ruta) {
@@ -285,7 +281,7 @@ export async function cargarParciales({ mostrarNav = true } = {}) {
 
     construirMenuDesplegable(sesionActual.role ?? sesionActual.rol)
   } else {
-    inicializarEventosGlobalesMenu()
+    registrarEventosMenu()
   }
 
   const seccion = document.body.dataset.seccion
