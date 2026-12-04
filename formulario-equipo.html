@@ -18,13 +18,23 @@
         <h1 id="titulo-formulario-equipo">REGISTRAR / EDITAR EQUIPO</h1>
         <p>Complete los datos correspondientes del hardware y su estado en inventario.</p>
       </div>
-      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/equipos.html" class="module-link">&larr; Volver al inventario</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-formulario-equipo">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Equipos</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/donaciones.html" class="card-dropdown-item" role="menuitem">Donaciones</a>
+          </div>
+        </div>
       </div>
     </section>
 
     <section
-      style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.75rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.75rem; box-shadow: var(--sombra-suave);">
       <form id="form-equipo" novalidate
         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
         <div class="form-group">

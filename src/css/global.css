@@ -135,3 +135,125 @@ a {
   color: var(--color-error);
   min-height: 1rem;
 }
+
+.nav-dropdown,
+.card-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-dropdown-toggle,
+.card-dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.nav-dropdown-toggle {
+  font-size: 0.88rem;
+  color: var(--color-texto-suave);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.45rem 0.75rem;
+}
+
+.nav-dropdown-toggle:hover,
+.nav-dropdown.open .nav-dropdown-toggle,
+.nav-dropdown-toggle.activo {
+  color: var(--color-primario-hover);
+  background-color: #E0F2FE;
+  border-color: rgba(14, 165, 233, 0.25);
+}
+
+.card-dropdown-btn {
+  padding: 0.52rem 0.95rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border: 1px solid rgba(14, 165, 233, 0.45);
+  background-color: #EFF6FF;
+  color: #0369A1;
+}
+
+.card-dropdown-btn:hover,
+.card-dropdown.open .card-dropdown-btn {
+  background-color: #E0F2FE;
+  border-color: var(--color-primario);
+  color: var(--color-primario-hover);
+}
+
+.nav-caret {
+  font-size: 0.72rem;
+  transition: transform 0.2s ease;
+}
+
+.nav-dropdown.open .nav-caret,
+.card-dropdown.open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-submenu,
+.card-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  list-style: none;
+  background-color: #F8FAFC;
+  border: 1px solid var(--color-borde);
+  border-top: 3px solid var(--color-primario);
+  border-radius: 10px;
+  padding: 0.35rem;
+  box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.18);
+  z-index: 200;
+}
+
+.nav-submenu {
+  left: 0;
+  min-width: 225px;
+}
+
+.card-dropdown-menu {
+  right: 0;
+  min-width: 215px;
+}
+
+.nav-dropdown.open .nav-submenu,
+.card-dropdown.open .card-dropdown-menu {
+  display: block;
+}
+
+.nav-submenu-link,
+.card-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.8rem;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-submenu-link:hover,
+.nav-submenu-link.activo,
+.card-dropdown-item:hover {
+  background-color: #E0F2FE;
+  color: var(--color-primario-hover);
+}
+
+@media (max-width: 900px) {
+
+  .nav-submenu,
+  .card-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    margin-top: 0.35rem;
+    background-color: #F1F5F9;
+  }
+}

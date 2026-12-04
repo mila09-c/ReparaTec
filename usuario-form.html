@@ -14,7 +14,20 @@
 
   <main class="container">
     <form id="form-usuario" class="card" novalidate>
-      <h2 id="form-titulo" class="card-title">Usuarios</h2>
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+        <h2 id="form-titulo" class="card-title" style="margin-bottom: 0;">Usuarios</h2>
+        <div class="card-dropdown" id="submenu-usuario-form">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Opciones</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/usuarios-lista.html" class="card-dropdown-item" role="menuitem">Listado de Usuarios</a>
+            <a href="/home.html" class="card-dropdown-item" role="menuitem">Ir al Inicio</a>
+          </div>
+        </div>
+      </div>
 
       <div class="form-group">
         <label for="Nombre_Usuario">Nombre(s) *</label>
