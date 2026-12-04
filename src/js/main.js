@@ -1,5 +1,5 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
-import { puedeEntrar, normalizarTexto } from './permisos.js'
+import { puedeEntrar } from './permisos.js'
 
 const PAGINAS_PUBLICAS = ['login', 'registro', 'index', '']
 const paginaActual = location.pathname.split('/').pop().replace('.html', '')
@@ -14,6 +14,12 @@ if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
     location.replace('home.html')
     throw new Error('Sin permiso para esta página')
   }
+}
+
+function normalizar(valor, sinAcentos = true) {
+  if (!valor) return ''
+  const texto = String(valor).trim().toLowerCase()
+  return sinAcentos ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : texto
 }
 
 export function formatearFecha(fecha) {
@@ -40,7 +46,7 @@ export function iniciales(nombre) {
 
 export function crearEtiqueta(texto) {
   const etiqueta = document.createElement('span')
-  etiqueta.className = `etiqueta etiqueta-${normalizarTexto(texto, false).replace(/^en\s+/, '').replace(/\s+/g, '-')}`
+  etiqueta.className = `etiqueta etiqueta-${normalizar(texto, false).replace(/^en\s+/, '').replace(/\s+/g, '-')}`
   etiqueta.textContent = texto
   return etiqueta
 }
@@ -52,7 +58,7 @@ const ESTADOS = [
 ]
 
 export function claseEstado(estado = '') {
-  const limpio = normalizarTexto(estado)
+  const limpio = normalizar(estado)
   return ESTADOS.find(([, lista]) => lista.includes(limpio))?.[0] ?? 'estado-pill'
 }
 
