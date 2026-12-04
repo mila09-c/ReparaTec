@@ -64,45 +64,12 @@ export const claseEstado = (estado = '') => {
   return ESTADOS.find(([, list]) => list.includes(limpio))?.[0] ?? 'estado-pill'
 }
 
-const MENU = [
-  { texto: 'Inicio', items: [['Inicio', 'home']] },
-  {
-    id: 'menu-equipos',
-    texto: 'Equipos',
-    items: [
-      ['Inventario de Equipos', 'equipos'],
-      ['Historial de Equipos', 'historial-equipos'],
-      ['Registrar Equipo', 'formulario-equipo'],
-    ],
-  },
-  {
-    id: 'menu-taller',
-    texto: 'Taller',
-    items: [
-      ['Reparaciones', 'reparaciones'],
-      ['Diagnósticos', 'diagnosticos'],
-      ['Componentes / Refacciones', 'componentes'],
-    ],
-  },
-  {
-    id: 'menu-operacion',
-    texto: 'Operación',
-    items: [
-      ['Solicitudes', 'solicitudes'],
-      ['Donaciones', 'donaciones'],
-      ['Asignaciones', 'asignaciones'],
-      ['Beneficiarios', 'beneficiarios'],
-      ['Evaluaciones', 'evaluaciones'],
-    ],
-  },
-  {
-    id: 'menu-admin',
-    texto: 'Administración',
-    items: [
-      ['Usuarios', 'usuarios-lista'],
-      ['Nuevo Usuario', 'usuario-form'],
-    ],
-  },
+const MENU_ENTRADAS = [
+  [null, 'Inicio', [['Inicio', 'home']]],
+  ['menu-equipos', 'Equipos', [['Inventario de Equipos', 'equipos'], ['Historial de Equipos', 'historial-equipos'], ['Registrar Equipo', 'formulario-equipo']]],
+  ['menu-taller', 'Taller', [['Reparaciones', 'reparaciones'], ['Diagnósticos', 'diagnosticos'], ['Componentes / Refacciones', 'componentes']]],
+  ['menu-operacion', 'Operación', [['Solicitudes', 'solicitudes'], ['Donaciones', 'donaciones'], ['Asignaciones', 'asignaciones'], ['Beneficiarios', 'beneficiarios'], ['Evaluaciones', 'evaluaciones']]],
+  ['menu-admin', 'Administración', [['Usuarios', 'usuarios-lista'], ['Nuevo Usuario', 'usuario-form']]],
 ]
 
 const MENUS = [
@@ -150,23 +117,23 @@ const linkNode = (texto, pagina, clase, activa) =>
     text: texto,
   })
 
-function construirGrupo(grupo, permitidos, activa) {
-  if (!grupo.id) {
-    const [[texto, pagina]] = permitidos
-    return el('li', { className: 'nav-item' }, [linkNode(texto, pagina, 'nav-link', activa)])
+function construirGrupo([id, texto, items], permitidos, activa) {
+  if (!id) {
+    const [[label, pagina]] = permitidos
+    return el('li', { className: 'nav-item' }, [linkNode(label, pagina, 'nav-link', activa)])
   }
   const li = el('li', { className: 'nav-item nav-dropdown' })
   const btn = el('button', {
     type: 'button',
     className: `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`,
-    attrs: { 'aria-expanded': 'false', 'aria-controls': grupo.id },
-    html: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+    attrs: { 'aria-expanded': 'false', 'aria-controls': id },
+    html: `<span>${texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
   })
   btn.addEventListener('click', (e) => alternar(li, '.nav-dropdown-toggle', e))
   const submenu = el(
     'ul',
-    { id: grupo.id, className: 'nav-submenu' },
-    permitidos.map(([texto, p]) => el('li', {}, [linkNode(texto, p, 'nav-submenu-link', activa)]))
+    { id, className: 'nav-submenu' },
+    permitidos.map(([label, p]) => el('li', {}, [linkNode(label, p, 'nav-submenu-link', activa)]))
   )
   return li.append(btn, submenu), li
 }
@@ -175,9 +142,9 @@ function renderizarMenu(rolActual) {
   const navList = document.getElementById('header-nav-links')
   if (!navList) return
   const activa = paginaActual || 'home'
-  const nodos = MENU.flatMap((grupo) => {
-    const permitidos = grupo.items.filter(([, p]) => puedeEntrar(p, rolActual))
-    return permitidos.length ? [construirGrupo(grupo, permitidos, activa)] : []
+  const nodos = MENU_ENTRADAS.flatMap((entrada) => {
+    const permitidos = entrada[2].filter(([, p]) => puedeEntrar(p, rolActual))
+    return permitidos.length ? [construirGrupo(entrada, permitidos, activa)] : []
   })
   navList.replaceChildren(...nodos)
   enlazarEventos()
