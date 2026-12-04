@@ -1,9 +1,8 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
 import { puedeEntrar } from './permisos.js'
 
-const obtenerPagina = () => location.pathname.split('/').pop().replace('.html', '')
+const paginaActual = location.pathname.split('/').pop().replace('.html', '')
 const usuario = obtenerUsuario()
-const paginaActual = obtenerPagina()
 
 if (!['login', 'registro', 'index', ''].includes(paginaActual)) {
   if (!usuario) {
@@ -109,51 +108,25 @@ const MENU = [
   },
 ]
 
-const DESPLEGABLES = {
-  nav: { item: '.nav-dropdown', boton: '.nav-dropdown-toggle' },
-  card: { item: '.card-dropdown', boton: '.card-dropdown-btn' },
+const TIPOS_MENU = [
+  ['.nav-dropdown', '.nav-dropdown-toggle'],
+  ['.card-dropdown', '.card-dropdown-btn'],
+]
+
+function setOpen(el, btnSelector, open) {
+  el.classList.toggle('open', open)
+  el.querySelector(btnSelector)?.setAttribute('aria-expanded', String(open))
 }
 
-function alternarItem(el, selectorBoton, abrir) {
-  el.classList.toggle('open', abrir)
-  el.querySelector(selectorBoton)?.setAttribute('aria-expanded', String(abrir))
-}
-
-function limpiarDesplegables(tipo = null, excepto = null) {
-  const grupos = tipo ? [DESPLEGABLES[tipo]] : Object.values(DESPLEGABLES)
-  for (const { item, boton } of grupos) {
-    document.querySelectorAll(`${item}.open`).forEach((el) => {
-      if (el !== excepto) alternarItem(el, boton, false)
-    })
+function cerrarMenus(excepto = null) {
+  for (const [itemSel, btnSel] of TIPOS_MENU) {
+    for (const el of document.querySelectorAll(`${itemSel}.open`)) {
+      if (el !== excepto) setOpen(el, btnSel, false)
+    }
   }
 }
 
-let eventosRegistrados = false
-function asegurarEventosMenu() {
-  if (eventosRegistrados) return
-  document.addEventListener('click', (e) => {
-    const cardBtn = e.target.closest(DESPLEGABLES.card.boton)
-    if (cardBtn) {
-      e.preventDefault()
-      e.stopPropagation()
-      const cont = cardBtn.closest(DESPLEGABLES.card.item)
-      if (!cont) return
-      const abrir = !cont.classList.contains('open')
-      limpiarDesplegables('card', abrir ? cont : null)
-      alternarItem(cont, DESPLEGABLES.card.boton, abrir)
-      return
-    }
-    for (const [clave, { item }] of Object.entries(DESPLEGABLES)) {
-      if (!e.target.closest(item)) limpiarDesplegables(clave)
-    }
-  })
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') limpiarDesplegables()
-  })
-  eventosRegistrados = true
-}
-
-function hacerLink(texto, pagina, clase, activa) {
+function crearLink(texto, pagina, clase, activa) {
   const a = document.createElement('a')
   a.href = `/${pagina}.html`
   a.className = `${clase}${activa === pagina ? ' activo' : ''}`
@@ -162,18 +135,40 @@ function hacerLink(texto, pagina, clase, activa) {
   return a
 }
 
+let eventosListos = false
+function enlazarEventos() {
+  if (eventosListos) return
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.card-dropdown')
+    if (e.target.closest('.card-dropdown-btn') && card) {
+      e.preventDefault()
+      e.stopPropagation()
+      const abrir = !card.classList.contains('open')
+      cerrarMenus(abrir ? card : null)
+      setOpen(card, '.card-dropdown-btn', abrir)
+      return
+    }
+    const dentroDeMenu = TIPOS_MENU.some(([sel]) => e.target.closest(sel))
+    if (!dentroDeMenu) cerrarMenus()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cerrarMenus()
+  })
+  eventosListos = true
+}
+
 function renderizarMenu(rolActual) {
   const navList = document.getElementById('header-nav-links')
   if (!navList) return
   navList.innerHTML = ''
-  const activa = obtenerPagina() || 'home'
+  const activa = paginaActual || 'home'
 
   for (const grupo of MENU) {
     if (grupo.tipo === 'link') {
       if (!puedeEntrar(grupo.pagina, rolActual)) continue
       const li = document.createElement('li')
       li.className = 'nav-item'
-      li.appendChild(hacerLink(grupo.texto, grupo.pagina, 'nav-link', activa))
+      li.appendChild(crearLink(grupo.texto, grupo.pagina, 'nav-link', activa))
       navList.appendChild(li)
       continue
     }
@@ -183,11 +178,9 @@ function renderizarMenu(rolActual) {
 
     const li = document.createElement('li')
     li.className = 'nav-item nav-dropdown'
-
     const btn = document.createElement('button')
     btn.type = 'button'
-    const tieneActiva = permitidos.some(([, p]) => p === activa)
-    btn.className = `nav-link nav-dropdown-toggle${tieneActiva ? ' activo' : ''}`
+    btn.className = `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`
     btn.setAttribute('aria-expanded', 'false')
     btn.setAttribute('aria-controls', grupo.id)
     btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
@@ -197,7 +190,7 @@ function renderizarMenu(rolActual) {
     submenu.id = grupo.id
     for (const [texto, p] of permitidos) {
       const subLi = document.createElement('li')
-      subLi.appendChild(hacerLink(texto, p, 'nav-submenu-link', activa))
+      subLi.appendChild(crearLink(texto, p, 'nav-submenu-link', activa))
       submenu.appendChild(subLi)
     }
 
@@ -205,31 +198,31 @@ function renderizarMenu(rolActual) {
       e.preventDefault()
       e.stopPropagation()
       const abrir = !li.classList.contains('open')
-      limpiarDesplegables('nav', abrir ? li : null)
-      alternarItem(li, DESPLEGABLES.nav.boton, abrir)
+      cerrarMenus(abrir ? li : null)
+      setOpen(li, '.nav-dropdown-toggle', abrir)
     })
 
     li.append(btn, submenu)
     navList.appendChild(li)
   }
-  asegurarEventosMenu()
+  enlazarEventos()
 }
 
-async function cargarEn(id, ruta) {
+async function cargarParcial(id, ruta) {
   const cont = document.getElementById(id)
   if (!cont) return
   try {
     const res = await fetch(ruta)
     if (res.ok) cont.innerHTML = await res.text()
   } catch {
-    // Ignora si no existe el parcial
+    // Parcial opcional
   }
 }
 
 export async function cargarParciales({ mostrarNav = true } = {}) {
   await Promise.all([
-    cargarEn('header-container', './partials/header.html'),
-    cargarEn('footer-container', './partials/footer.html'),
+    cargarParcial('header-container', './partials/header.html'),
+    cargarParcial('footer-container', './partials/footer.html'),
   ])
   if (!mostrarNav) document.querySelector('.menu')?.setAttribute('hidden', '')
 
@@ -251,7 +244,7 @@ export async function cargarParciales({ mostrarNav = true } = {}) {
     })
     renderizarMenu(sesion.role ?? sesion.rol)
   } else {
-    asegurarEventosMenu()
+    enlazarEventos()
   }
 
   const seccion = document.body.dataset.seccion
