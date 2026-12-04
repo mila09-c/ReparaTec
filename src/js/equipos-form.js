@@ -23,13 +23,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       .filter((cat) => (cat.Estado ?? cat.estado ?? 'Activo') === 'Activo')
       .forEach((cat) => {
         const option = document.createElement('option')
-        option.value = cat.ID_Categoria ?? cat.id
+        option.value = cat.id_categoria ?? cat.ID_Categoria ?? cat.id
         option.textContent = cat.Nombre_Categoria ?? cat.nombre_categoria ?? cat.nombre
         categoriaSelect?.appendChild(option)
       })
 
     donaciones.forEach((don) => {
-      const idDon = don.ID_Donacion ?? don.id
+      const idDon = don.id_donacion ?? don.ID_Donacion ?? don.id
       const option = document.createElement('option')
       option.value = idDon
       option.textContent = `#${idDon} — ${don.Fecha_donacion ?? don.fecha_donacion ?? ''} (${don.Tipo_entrega ?? don.tipo_entrega ?? ''})`
