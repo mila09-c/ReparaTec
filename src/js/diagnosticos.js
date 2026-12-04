@@ -35,12 +35,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const modelo = eq.Modelo ?? eq.modelo ?? ''
     const combinado = `${marca} ${modelo}`.trim()
     return (
-      combinado ||
-      eq.Equipo_Nombre ??
-      eq.equipo_nombre ??
-      eq.nombreEquipo ??
-      eq.nombre ??
-      eq.tipo ??
+      (combinado ||
+        eq.Equipo_Nombre ||
+        eq.equipo_nombre ||
+        eq.nombreEquipo ||
+        eq.nombre ||
+        eq.tipo) ??
       `Equipo #${getEquipoId(eq)}`
     )
   }
