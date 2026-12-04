@@ -150,39 +150,36 @@ const linkNode = (texto, pagina, clase, activa) =>
     text: texto,
   })
 
+function construirGrupo(grupo, permitidos, activa) {
+  if (!grupo.id) {
+    const [[texto, pagina]] = permitidos
+    return el('li', { className: 'nav-item' }, [linkNode(texto, pagina, 'nav-link', activa)])
+  }
+  const li = el('li', { className: 'nav-item nav-dropdown' })
+  const btn = el('button', {
+    type: 'button',
+    className: `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`,
+    attrs: { 'aria-expanded': 'false', 'aria-controls': grupo.id },
+    html: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+  })
+  btn.addEventListener('click', (e) => alternar(li, '.nav-dropdown-toggle', e))
+  const submenu = el(
+    'ul',
+    { id: grupo.id, className: 'nav-submenu' },
+    permitidos.map(([texto, p]) => el('li', {}, [linkNode(texto, p, 'nav-submenu-link', activa)]))
+  )
+  return li.append(btn, submenu), li
+}
+
 function renderizarMenu(rolActual) {
   const navList = document.getElementById('header-nav-links')
   if (!navList) return
-  navList.innerHTML = ''
   const activa = paginaActual || 'home'
-
-  for (const grupo of MENU) {
+  const nodos = MENU.flatMap((grupo) => {
     const permitidos = grupo.items.filter(([, p]) => puedeEntrar(p, rolActual))
-    if (!permitidos.length) continue
-
-    if (!grupo.id) {
-      const [[texto, pagina]] = permitidos
-      navList.append(el('li', { className: 'nav-item' }, [linkNode(texto, pagina, 'nav-link', activa)]))
-      continue
-    }
-
-    const li = el('li', { className: 'nav-item nav-dropdown' })
-    const btn = el('button', {
-      type: 'button',
-      className: `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`,
-      attrs: { 'aria-expanded': 'false', 'aria-controls': grupo.id },
-      html: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
-    })
-    btn.addEventListener('click', (e) => alternar(li, '.nav-dropdown-toggle', e))
-
-    const submenu = el(
-      'ul',
-      { id: grupo.id, className: 'nav-submenu' },
-      permitidos.map(([texto, p]) => el('li', {}, [linkNode(texto, p, 'nav-submenu-link', activa)]))
-    )
-    li.append(btn, submenu)
-    navList.append(li)
-  }
+    return permitidos.length ? [construirGrupo(grupo, permitidos, activa)] : []
+  })
+  navList.replaceChildren(...nodos)
   enlazarEventos()
 }
 
