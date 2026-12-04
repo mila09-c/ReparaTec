@@ -23,6 +23,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     mensajeEl.innerHTML = `<div style="padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid ${esError ? '#dc2626' : '#16a34a'}; color: ${esError ? '#991b1b' : '#166534'}; background: ${esError ? '#fef2f2' : '#f0fdf4'};">${texto}</div>`
   }
 
+  const getEquipoId = (eq) =>
+    eq?.ID_Equipo ?? eq?.id_equipo ?? eq?.idEquipo ?? eq?.id ?? ''
+
+  const getEquipoCodigo = (eq) =>
+    eq?.Codigo_inventario ?? eq?.codigo_inventario ?? eq?.codigoInventario ?? ''
+
+  const getEquipoNombre = (eq) => {
+    if (!eq) return ''
+    const marca = eq.Marca ?? eq.marca ?? ''
+    const modelo = eq.Modelo ?? eq.modelo ?? ''
+    const combinado = `${marca} ${modelo}`.trim()
+    return (
+      combinado ||
+      eq.Equipo_Nombre ??
+      eq.equipo_nombre ??
+      eq.nombreEquipo ??
+      eq.nombre ??
+      eq.tipo ??
+      `Equipo #${getEquipoId(eq)}`
+    )
+  }
+
+  const formatearEtiquetaEquipo = (eq) => {
+    const codigo = getEquipoCodigo(eq)
+    const nombre = getEquipoNombre(eq)
+    if (codigo && nombre) return `${codigo} — ${nombre}`
+    return codigo || nombre || `Equipo #${getEquipoId(eq)}`
+  }
+
   let equipos = []
 
   const renderTabla = (lista) => {
@@ -40,17 +69,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     tbody.innerHTML = lista
       .map((d) => {
-        const idDiag = d.ID_Diagnostico ?? d.id ?? ''
-        const idEq = d.ID_Equipo ?? d.id_equipo ?? ''
-        const eqObj = equipos.find((item) => Number(item.ID_Equipo ?? item.id) === Number(idEq))
-        const codInv = d.Codigo_inventario ?? eqObj?.Codigo_inventario ?? 'N/D'
+        const idDiag = d.ID_Diagnostico ?? d.id_diagnostico ?? d.idDiagnostico ?? d.id ?? ''
+        const idEq = d.ID_Equipo ?? d.id_equipo ?? d.idEquipo ?? ''
+        const eqObj = equipos.find((item) => Number(getEquipoId(item)) === Number(idEq))
+        const codInv =
+          d.Codigo_inventario ??
+          d.codigo_inventario ??
+          d.codigoInventario ??
+          getEquipoCodigo(eqObj) ??
+          'N/D'
         const eqNombre =
           d.Equipo_Nombre ??
-          (eqObj ? `${eqObj.Marca ?? ''} ${eqObj.Modelo ?? ''}`.trim() : `Equipo #${idEq}`)
-        const fecha = d.Fecha_diagnostico ?? d.fecha_diagnostico ?? 'N/D'
-        const problema = d.Problema_detectado ?? d.problema_detectado ?? ''
-        const estadoBase = d.Estado_base ?? d.estado_base ?? 'N/D'
-        const refaccion = d.Refaccion_requerida ?? d.refaccion_requerida ?? 'Ninguna'
+          d.equipo_nombre ??
+          d.nombreEquipo ??
+          (eqObj ? getEquipoNombre(eqObj) : `Equipo #${idEq}`)
+        const fecha = d.Fecha_diagnostico ?? d.fecha_diagnostico ?? d.fechaDiagnostico ?? 'N/D'
+        const problema = d.Problema_detectado ?? d.problema_detectado ?? d.problemaDetectado ?? ''
+        const estadoBase = d.Estado_base ?? d.estado_base ?? d.estadoBase ?? 'N/D'
+        const refaccion =
+          d.Refaccion_requerida ?? d.refaccion_requerida ?? d.refaccionRequerida ?? 'Ninguna'
         const obs = d.Observaciones ?? d.observaciones ?? '—'
 
         return `
@@ -71,19 +108,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cargarTodo = async () => {
     try {
       let diagnosticos = []
-      ;[equipos, diagnosticos] = await Promise.all([
+      const [resEquipos, resDiagnosticos] = await Promise.all([
         obtenerEquipos(),
         obtenerDiagnosticos(),
       ])
+
+      equipos = Array.isArray(resEquipos) ? resEquipos : (resEquipos?.data ?? [])
+      diagnosticos = Array.isArray(resDiagnosticos)
+        ? resDiagnosticos
+        : (resDiagnosticos?.data ?? [])
 
       if (equipoSelect) {
         const prevEq = equipoSelect.value
         equipoSelect.innerHTML = '<option value="">Seleccione un equipo...</option>'
         equipos.forEach((eq) => {
-          const idEq = eq.ID_Equipo ?? eq.id
+          const idEq = getEquipoId(eq)
           const option = document.createElement('option')
           option.value = idEq
-          option.textContent = `${eq.Codigo_inventario ?? ''} — ${eq.Marca ?? ''} ${eq.Modelo ?? ''}`
+          option.textContent = formatearEtiquetaEquipo(eq)
           equipoSelect.appendChild(option)
         })
         if (prevEq) equipoSelect.value = prevEq
