@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tecSelect = document.getElementById('ID_Tecnico')
   const fechaInicioInput = document.getElementById('Fecha_inicio')
   const tbody = document.getElementById('tabla-reparaciones-body')
+  const tbodyTecnicos = document.getElementById('tabla-tecnicos-body')
   const form = document.getElementById('form-reparacion')
   const mensajeEl = document.getElementById('mensaje-estado')
 
@@ -30,6 +31,42 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let diagnosticos = []
   let tecnicos = []
+
+  const renderTecnicos = (lista) => {
+    if (!tbodyTecnicos) return
+    if (!lista || lista.length === 0) {
+      tbodyTecnicos.innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align: center; padding: 1.5rem;">
+            No hay técnicos registrados.
+          </td>
+        </tr>
+      `
+      return
+    }
+
+    tbodyTecnicos.innerHTML = lista
+      .map((t) => {
+        const idTec = t.ID_Tecnico ?? t.id_tecnico ?? t.id ?? ''
+        const nombre =
+          t.Nombre_completo ??
+          t.Nombre_Usuario ??
+          t.nombre ??
+          (idTec ? `Técnico #${idTec}` : 'Técnico')
+        const especialidad = t.Especialidad ?? t.especialidad ?? 'N/D'
+        const disponibilidad = t.Disponibilidad ?? t.disponibilidad ?? 'N/D'
+
+        return `
+          <tr>
+            <td>#${idTec}</td>
+            <td><strong>${nombre}</strong></td>
+            <td>${especialidad}</td>
+            <td><span class="estado-pill">${disponibilidad}</span></td>
+          </tr>
+        `
+      })
+      .join('')
+  }
 
   const renderTabla = (lista) => {
     if (!tbody) return
@@ -96,6 +133,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         obtenerTecnicos(),
       ])
 
+      renderTecnicos(tecnicos)
+
       if (diagSelect) {
         const prevDiag = diagSelect.value
         diagSelect.innerHTML = '<option value="">Seleccione un diagnóstico...</option>'
@@ -134,6 +173,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         tbody.innerHTML = `
           <tr>
             <td colspan="7" style="text-align: center; padding: 1.5rem; color: #b91c1c;">
+              ${msg}
+            </td>
+          </tr>
+        `
+      }
+      if (tbodyTecnicos) {
+        tbodyTecnicos.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 1.5rem; color: #b91c1c;">
               ${msg}
             </td>
           </tr>

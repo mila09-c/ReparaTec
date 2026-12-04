@@ -52,14 +52,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const solPrevia = solSelect.value
         solSelect.innerHTML = '<option value="">Seleccione una solicitud...</option>'
         solicitudes.forEach((s) => {
-          const idSol = s.ID_Solicitud ?? s.id
+          const idSol = s.ID_Solicitud ?? s.id_solicitud ?? s.id
           const ben = beneficiarios.find(
-            (b) => Number(b.ID_Beneficiario ?? b.id) === Number(s.ID_Beneficiario)
+            (b) => Number(b.ID_Beneficiario ?? b.id_beneficiario ?? b.id) === Number(s.ID_Beneficiario ?? s.id_beneficiario)
           )
-          const benLabel = ben ? ben.Institucion : `Beneficiario #${s.ID_Beneficiario}`
+          const benLabel = ben ? (ben.Institucion ?? ben.institucion) : `Beneficiario #${s.ID_Beneficiario ?? s.id_beneficiario}`
           const option = document.createElement('option')
           option.value = idSol
-          option.textContent = `Sol #${idSol} — ${benLabel} [${s.Estado}]`
+          option.textContent = `Sol #${idSol} — ${benLabel} [${s.Estado ?? s.estado ?? ''}]`
           solSelect.appendChild(option)
         })
         if (solPrevia) solSelect.value = solPrevia
@@ -69,10 +69,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const eqPrevio = eqSelect.value
         eqSelect.innerHTML = '<option value="">Seleccione un equipo...</option>'
         equipos.forEach((eq) => {
-          const idEq = eq.ID_Equipo ?? eq.id
+          const idEq = eq.ID_Equipo ?? eq.id_equipo ?? eq.id
+          const cod = eq.Codigo_inventario ?? eq.codigo_inventario ?? ''
+          const marca = eq.Marca ?? eq.marca ?? ''
+          const modelo = eq.Modelo ?? eq.modelo ?? ''
+          const estEq = eq.Estado_equipo ?? eq.estado_equipo ?? ''
           const option = document.createElement('option')
           option.value = idEq
-          option.textContent = `${eq.Codigo_inventario} — ${eq.Marca} ${eq.Modelo} (${eq.Estado_equipo})`
+          option.textContent = `${cod} — ${marca} ${modelo} (${estEq})`
           eqSelect.appendChild(option)
         })
         if (eqPrevio) eqSelect.value = eqPrevio
@@ -101,32 +105,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       tbody.innerHTML = lista
         .map((a) => {
-          const sol = solicitudes.find(
-            (s) => Number(s.ID_Solicitud ?? s.id) === Number(a.ID_Solicitud)
-          )
-          const ben = sol
-            ? beneficiarios.find(
-                (b) => Number(b.ID_Beneficiario ?? b.id) === Number(sol.ID_Beneficiario)
-              )
-            : null
-          const eq = equipos.find(
-            (item) => Number(item.ID_Equipo ?? item.id) === Number(a.ID_Equipo)
-          )
-
-          const benNombre = a.Beneficiario_Nombre || (ben ? ben.Institucion : `Solicitud #${a.ID_Solicitud}`)
-          const eqCodigo = a.Equipo_Codigo || (eq ? eq.Codigo_inventario : 'N/D')
-          const eqNombre = a.Equipo_Nombre || (eq ? `${eq.Marca} ${eq.Modelo}` : `Equipo #${a.ID_Equipo}`)
-          const eqEstado = a.Equipo_Estado || (eq ? eq.Estado_equipo : 'N/D')
+          const idAsig = a.ID_Asignacion ?? a.id_asignacion ?? a.id ?? ''
+          const idSol = a.ID_Solicitud ?? a.id_solicitud ?? ''
+          const fechaAsig = a.Fecha_asignacion ?? a.fecha_asignacion ?? a.Fecha_programada ?? 'N/D'
+          const fechaEnt = a.Fecha_entrega ?? a.fecha_entrega ?? 'Pendiente'
+          const condiciones = a.Condiciones_entrega ?? a.condiciones_entrega ?? 'N/D'
+          const recomendacion = a.Recomendacion ?? a.recomendacion ?? a.Recomendaciones ?? 'Sin recomendaciones'
+          const estado = a.Estado ?? a.estado ?? 'N/D'
 
           return `
             <tr>
-              <td>#${a.ID_Asignacion ?? a.id ?? ''}</td>
-              <td><strong>Sol #${a.ID_Solicitud}</strong><br><small>${benNombre}</small></td>
-              <td><strong>${eqCodigo}</strong><br><small>${eqNombre}</small></td>
-              <td><span class="estado-pill">${eqEstado}</span></td>
-              <td>Prog: ${a.Fecha_programada}<br><small>Ent: ${a.Fecha_entrega || 'Pendiente'}</small></td>
-              <td>${a.Condiciones_entrega}<br><small style="opacity:0.8;">${a.Recomendaciones || 'Sin recomendaciones'}</small></td>
-              <td><span class="estado-pill">${a.Estado}</span></td>
+              <td>#${idAsig}</td>
+              <td>#${idSol}</td>
+              <td>${fechaAsig}</td>
+              <td>${fechaEnt || 'Pendiente'}</td>
+              <td>${condiciones}</td>
+              <td>${recomendacion || 'Sin recomendaciones'}</td>
+              <td><span class="estado-pill">${estado}</span></td>
             </tr>
           `
         })
@@ -191,10 +186,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!valido) return
 
-    const eqObj = equipos.find((item) => Number(item.ID_Equipo ?? item.id) === Number(idEq))
-    const solObj = solicitudes.find((s) => Number(s.ID_Solicitud ?? s.id) === Number(idSol))
+    const eqObj = equipos.find((item) => Number(item.ID_Equipo ?? item.id_equipo ?? item.id) === Number(idEq))
+    const solObj = solicitudes.find((s) => Number(s.ID_Solicitud ?? s.id_solicitud ?? s.id) === Number(idSol))
     const benObj = solObj
-      ? beneficiarios.find((b) => Number(b.ID_Beneficiario ?? b.id) === Number(solObj.ID_Beneficiario))
+      ? beneficiarios.find((b) => Number(b.ID_Beneficiario ?? b.id_beneficiario ?? b.id) === Number(solObj.ID_Beneficiario ?? solObj.id_beneficiario))
       : null
 
     try {
@@ -209,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           Recomendaciones: recomendaciones,
         },
         eqObj,
-        benObj ? benObj.Institucion : ''
+        benObj ? (benObj.Institucion ?? benObj.institucion) : ''
       )
 
       await cargarCatalogos()
