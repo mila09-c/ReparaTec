@@ -19,8 +19,8 @@ export const permisos = {
   reparaciones: ['admin', 'tecnico'],
   componentes: ['admin', 'tecnico'],
 
-  // Compartidas
-  equipos: ['admin', 'tecnico', 'donador'],
+  // Compartidas (todos los roles tienen acceso a inventario de equipos)
+  equipos: ['admin', 'tecnico', 'donador', 'beneficiario'],
   'detalle-equipo': ['admin', 'tecnico', 'donador', 'beneficiario'],
   'historial-equipos': ['admin', 'tecnico', 'beneficiario'],
 }

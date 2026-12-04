@@ -3,6 +3,7 @@ import { api } from './api.js';
 import { obtenerUsuario, guardarSesion, obtenerToken } from './sesion.js';
 import { obtenerModulos } from './datos.js';
 import { obtenerEquipos } from './datos_equipo.js';
+import { puedeEntrar, normalizarRol } from './permisos.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   await cargarParciales({ mostrarNav: true });
@@ -11,6 +12,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const subtituloEl = document.getElementById('subtitulo-bienvenida');
   const rolBadgeEl = document.getElementById('rol-badge');
   const usuarioLocal = obtenerUsuario();
+
+  let rolActual = usuarioLocal?.role ?? usuarioLocal?.rol ?? '';
 
   if (usuarioLocal) {
     const nombreLocal =
@@ -21,8 +24,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (bienvenidaEl && nombreLocal) {
       bienvenidaEl.textContent = `Bienvenido(a), ${nombreLocal}`;
     }
-    if (rolBadgeEl && (usuarioLocal.role || usuarioLocal.rol)) {
-      rolBadgeEl.textContent = String(usuarioLocal.role || usuarioLocal.rol).toUpperCase();
+    if (rolBadgeEl && rolActual) {
+      rolBadgeEl.textContent = String(rolActual).toUpperCase();
     }
   }
 
@@ -36,17 +39,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       yo.nombre_usuario ||
       yo.correo ||
       'Usuario';
-    const rol = yo.role || yo.rol || usuarioActualizado.role || usuarioActualizado.rol || '';
+    rolActual = yo.role || yo.rol || usuarioActualizado.role || usuarioActualizado.rol || rolActual;
 
     if (bienvenidaEl) {
       bienvenidaEl.textContent = `Bienvenido(a), ${primerNombre}`;
     }
-    if (rolBadgeEl && rol) {
-      rolBadgeEl.textContent = String(rol).toUpperCase();
+    if (rolBadgeEl && rolActual) {
+      rolBadgeEl.textContent = String(rolActual).toUpperCase();
     }
     if (subtituloEl) {
-      subtituloEl.textContent = rol
-        ? `Sesión activa con perfil de ${rol}.`
+      subtituloEl.textContent = rolActual
+        ? `Sesión activa con perfil de ${rolActual}.`
         : 'Sesión activa.';
     }
   } catch (e) {
@@ -56,42 +59,56 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  const rolNormalizado = normalizarRol(rolActual);
+  const esInventario = (mod) =>
+    mod.id === 2 ||
+    mod.nombre === 'Inventario de Equipos' ||
+    mod.titulo === 'Inventario de Equipos' ||
+    String(mod.ruta || '').includes('equipos.html');
+
   const modulosContainer = document.getElementById('modulos-grid');
+  let equiposLista = [];
+  let errorEquipos = '';
+
+  try {
+    equiposLista = await obtenerEquipos();
+  } catch (errEq) {
+    errorEquipos = errEq.message;
+  }
+
   if (modulosContainer) {
     try {
       const modulosOriginales = await obtenerModulos();
-      let equiposLista = [];
-      let errorEquipos = '';
 
-      try {
-        equiposLista = await obtenerEquipos();
-      } catch (errEq) {
-        errorEquipos = errEq.message;
-      }
+      const modulosFiltrados = modulosOriginales
+        .filter((mod) => {
+          if (esInventario(mod)) return true;
+          const pagina = String(mod.ruta || '')
+            .split('/')
+            .pop()
+            .split('?')[0]
+            .replace('.html', '');
+          return puedeEntrar(pagina, rolNormalizado);
+        })
+        .map((mod) => {
+          if (esInventario(mod)) {
+            return {
+              ...mod,
+              ruta: 'equipos.html',
+              total: equiposLista.length,
+            };
+          }
+          return mod;
+        });
 
-      const modulos = modulosOriginales.map((mod) => {
-        if (
-          mod.id === 2 ||
-          mod.nombre === 'Inventario de Equipos' ||
-          mod.titulo === 'Inventario de Equipos'
-        ) {
-          return {
-            ...mod,
-            ruta: 'equipos.html',
-            total: equiposLista.length,
-          };
-        }
-        return mod;
-      });
-
-      if (!modulos.length) {
-        modulosContainer.innerHTML = `<p>No hay módulos disponibles.</p>`;
+      if (!modulosFiltrados.length) {
+        modulosContainer.innerHTML = `<p>No hay módulos disponibles para tu perfil.</p>`;
       } else {
         modulosContainer.innerHTML =
           (errorEquipos
             ? `<p class="error-banner" style="grid-column: 1 / -1; color: #b91c1c;">${errorEquipos}</p>`
             : '') +
-          modulos
+          modulosFiltrados
             .map(
               (mod) => `
           <article class="module-card">
@@ -115,40 +132,37 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const tbodyEquipos = document.getElementById('tabla-equipos-body');
   if (tbodyEquipos) {
-    try {
-      const equiposLista = await obtenerEquipos();
-      if (!equiposLista || equiposLista.length === 0) {
-        tbodyEquipos.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 1.5rem;">
-              No hay equipos registrados.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbodyEquipos.innerHTML = equiposLista
-          .map(
-            (eq) => `
-          <tr>
-            <td><strong>${eq.codigo_inventario ?? eq.Codigo_inventario ?? ''}</strong></td>
-            <td>${eq.marca ?? eq.Marca ?? ''} ${eq.modelo ?? eq.Modelo ?? ''}</td>
-            <td>${eq.procesador ?? eq.Procesador ?? 'N/D'} / ${eq.memoria_ram ?? eq.Memoria_ram ?? 'N/D'}</td>
-            <td>${eq.sistema_operativo ?? eq.Sistema_operativo ?? 'N/D'}</td>
-            <td>${eq.perfil ?? eq.Perfil ?? 'N/D'}</td>
-            <td><span class="estado-pill">${eq.estado_equipo ?? eq.Estado_equipo ?? ''}</span></td>
-          </tr>
-        `
-          )
-          .join('');
-      }
-    } catch (e) {
+    if (errorEquipos) {
       tbodyEquipos.innerHTML = `
         <tr>
           <td colspan="6" style="text-align: center; padding: 1.5rem; color: #b91c1c;">
-            ${e.message}
+            ${errorEquipos}
           </td>
         </tr>
       `;
+    } else if (!equiposLista || equiposLista.length === 0) {
+      tbodyEquipos.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 1.5rem;">
+            No hay equipos registrados.
+          </td>
+        </tr>
+      `;
+    } else {
+      tbodyEquipos.innerHTML = equiposLista
+        .map(
+          (eq) => `
+        <tr>
+          <td><strong>${eq.codigo_inventario ?? eq.Codigo_inventario ?? ''}</strong></td>
+          <td>${eq.marca ?? eq.Marca ?? ''} ${eq.modelo ?? eq.Modelo ?? ''}</td>
+          <td>${eq.procesador ?? eq.Procesador ?? 'N/D'} / ${eq.memoria_ram ?? eq.Memoria_ram ?? 'N/D'}</td>
+          <td>${eq.sistema_operativo ?? eq.Sistema_operativo ?? 'N/D'}</td>
+          <td>${eq.perfil ?? eq.Perfil ?? 'N/D'}</td>
+          <td><span class="estado-pill">${eq.estado_equipo ?? eq.Estado_equipo ?? ''}</span></td>
+        </tr>
+      `
+        )
+        .join('');
     }
   }
 });
