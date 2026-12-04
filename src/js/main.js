@@ -34,11 +34,14 @@ export const iniciales = (nombre) =>
     .join('')
     .toUpperCase() || 'U'
 
-const el = (tag, { text, html, attrs = {}, ...props } = {}, hijos = []) => {
+const el = (tag, { text, html, attrs = {}, dataset = {}, ...props } = {}, hijos = []) => {
   const node = document.createElement(tag)
   if (text !== undefined) node.textContent = text
   if (html !== undefined) node.innerHTML = html
   Object.assign(node, props)
+  Object.entries(dataset).forEach(([k, v]) => {
+    node.dataset[k] = v
+  })
   Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v))
   if (hijos.length) node.append(...hijos)
   return node
