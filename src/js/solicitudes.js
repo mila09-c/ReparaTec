@@ -1,4 +1,4 @@
-import { cargarParciales } from './main.js'
+import { cargarParciales, claseEstado } from './main.js'
 import {
   obtenerBeneficiarios,
   obtenerSolicitudes,
@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               <td><strong>${benNombre}</strong></td>
               <td>${s.Fecha_solicitud}</td>
               <td><strong>${s.Motivo}</strong><br><small>${s.Uso_destinado}</small></td>
-              <td><span class="estado-pill">${s.Prioridad}</span></td>
-              <td><span class="estado-pill">${s.Estado}</span></td>
+              <td><span class="${claseEstado(s.Prioridad)}">${s.Prioridad}</span></td>
+              <td><span class="${claseEstado(s.Estado)}">${s.Estado}</span></td>
               <td>${s.Observaciones || '—'}</td>
             </tr>
           `
@@ -100,10 +100,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
 
-    ;['ID_Beneficiario', 'Fecha_solicitud', 'Prioridad', 'Estado', 'Motivo', 'Uso_destinado'].forEach((id) => {
-      const el = document.getElementById(`error-${id}`)
-      if (el) el.textContent = ''
-    })
+      ;['ID_Beneficiario', 'Fecha_solicitud', 'Prioridad', 'Estado', 'Motivo', 'Uso_destinado'].forEach((id) => {
+        const el = document.getElementById(`error-${id}`)
+        if (el) el.textContent = ''
+      })
 
     const idBen = benSelect?.value
     const fecha = fechaInput?.value.trim()

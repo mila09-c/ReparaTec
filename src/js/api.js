@@ -17,7 +17,7 @@ async function request(method, ruta, datos) {
   let respuesta
 
   try {
-      respuesta = await fetch(`${API_URL}${ruta}`, {
+    respuesta = await fetch(`${API_URL}${ruta}`, {
       method,
       headers,
       body: datos !== undefined ? JSON.stringify(datos) : undefined,
