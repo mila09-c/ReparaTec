@@ -1,25 +1,50 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Detalle de Equipo — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-      <a href="/equipos.html" style="font-weight: 600;">&larr; Volver al inventario</a>
-      <div id="acciones-equipo"></div>
-    </div>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-detalle-equipo">
+      <div class="welcome-content">
+        <span class="welcome-badge">INVENTARIO</span>
+        <h1 id="titulo-detalle-equipo">DETALLE DE EQUIPO</h1>
+        <p>Ficha técnica, diagnósticos, reparaciones y movimientos del equipo.</p>
+      </div>
+      <div class="welcome-actions">
+        <div id="acciones-equipo"></div>
+        <div class="card-dropdown" id="submenu-detalle-equipo">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos Relacionados</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/reparaciones.html" class="card-dropdown-item" role="menuitem">Taller de Reparaciones</a>
+            <a href="/diagnosticos.html" class="card-dropdown-item" role="menuitem">Diagnósticos Técnicos</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <section id="detalle-container" style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);"></section>
+    <section id="detalle-container"
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
+    </section>
 
-    <section style="margin-bottom: 2rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 class="section-title" style="margin-bottom: 0;">DIAGNÓSTICOS/REPARACIONES</h2>
+    <section style="margin-bottom: 2rem;" aria-labelledby="subtitulo-reparaciones-equipo">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">TALLER</span>
+          <h2 class="section-title" id="subtitulo-reparaciones-equipo">DIAGNÓSTICOS/REPARACIONES</h2>
+        </div>
         <a href="/reparaciones.html" class="module-link">Ir al Taller &rarr;</a>
       </div>
       <div class="table-container">
@@ -39,8 +64,13 @@
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title">HISTORIAL DE EQUIPOS</h2>
+    <section aria-labelledby="subtitulo-historial-equipo">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">TRAZABILIDAD</span>
+          <h2 class="section-title" id="subtitulo-historial-equipo">HISTORIAL DE EQUIPOS</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -63,4 +93,5 @@
   <script type="module" src="/src/js/equipos-detalle.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>

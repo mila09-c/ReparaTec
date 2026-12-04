@@ -19,39 +19,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
 
     if (!historial || historial.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="8" style="text-align: center; padding: 1.5rem;">
-            No hay movimientos registrados en el historial.
-          </td>
-        </tr>
-      `;
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 1.5rem;">
+              No hay movimientos registrados en el historial.
+            </td>
+          </tr>
+        `;
+      }
       return;
     }
 
-    tbody.innerHTML = historial
-      .map((h) => {
-        const eq = equipos.find(
-          (item) => Number(item.ID_Equipo ?? item.id) === Number(h.ID_Equipo)
-        );
-        const eqCodigo = h.Codigo_inventario || (eq ? eq.Codigo_inventario : 'N/D');
-        const eqNombre = h.Equipo_Nombre || (eq ? `${eq.Marca} ${eq.Modelo}` : `Equipo #${h.ID_Equipo}`);
+    if (tbody) {
+      tbody.innerHTML = historial
+        .map((h) => {
+          const eq = equipos.find(
+            (item) => Number(item.ID_Equipo ?? item.id) === Number(h.ID_Equipo)
+          );
+          const eqCodigo = h.Codigo_inventario || (eq ? eq.Codigo_inventario : 'N/D');
+          const eqNombre = h.Equipo_Nombre || (eq ? `${eq.Marca} ${eq.Modelo}` : `Equipo #${h.ID_Equipo}`);
 
-        return `
-          <tr>
-            <td>#${h.ID_Historial ?? h.id ?? ''}</td>
-            <td>${h.Fecha_movimiento}</td>
-            <td><strong>${eqCodigo}</strong><br><small>${eqNombre}</small></td>
-            <td><span class="estado-pill">${h.Tipo_movimiento}</span></td>
-            <td>${h.Descripcion}</td>
-            <td>${h.Ubicacion_anterior}</td>
-            <td>${h.Ubicacion_nueva}</td>
-            <td>${h.ID_Asignacion ? `#${h.ID_Asignacion}` : '—'}</td>
-          </tr>
-        `;
-      })
-      .join('');
+          return `
+            <tr>
+              <td>#${h.ID_Historial ?? h.id ?? ''}</td>
+              <td>${h.Fecha_movimiento}</td>
+              <td><strong>${eqCodigo}</strong><br><small>${eqNombre}</small></td>
+              <td><span class="estado-pill">${h.Tipo_movimiento}</span></td>
+              <td>${h.Descripcion}</td>
+              <td>${h.Ubicacion_anterior}</td>
+              <td>${h.Ubicacion_nueva}</td>
+              <td>${h.ID_Asignacion ? `#${h.ID_Asignacion}` : '—'}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
   } catch (error) {
-    mostrarMensaje(error.message || 'Error al cargar el historial de equipos.', true);
+    const msg = error.message || 'Error al cargar el historial de equipos.';
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 1.5rem; color: #b91c1c;">
+            ${msg}
+          </td>
+        </tr>
+      `;
+    }
+    mostrarMensaje(msg, true);
   }
 });

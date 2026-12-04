@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asignaciones — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-      <div>
-        <h1 class="section-title" style="margin-bottom: 0.25rem;">ASIGNACIONES Y ENTREGAS</h1>
-        <p style="margin: 0; opacity: 0.8;">Vincula solicitudes con equipos y actualiza el estado al registrar entrega</p>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-asignaciones">
+      <div class="welcome-content">
+        <span class="welcome-badge">ASIGNACIONES</span>
+        <h1 id="titulo-asignaciones">ASIGNACIONES Y ENTREGAS</h1>
+        <p>Vincula solicitudes con equipos y actualiza el estado al registrar entrega.</p>
       </div>
-      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/solicitudes.html" class="module-link">Solicitudes &rarr;</a>
-        <a href="/historial-equipos.html" class="module-link">Historial de Equipos &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-operacion-asignaciones">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos Relacionados</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/asignaciones.html" class="card-dropdown-item" role="menuitem">Asignaciones</a>
+            <a href="/solicitudes.html" class="card-dropdown-item" role="menuitem">Solicitudes</a>
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/beneficiarios.html" class="card-dropdown-item" role="menuitem">Beneficiarios</a>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
     <div id="mensaje-estado" style="margin-bottom: 1rem;"></div>
 
-    <section style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
-      <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Registrar Asignación / Entrega de Equipo</h2>
-      <form id="form-asignacion" novalidate style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+    <section
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
+      <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Registrar Asignación/Entrega de Equipo</h2>
+      <form id="form-asignacion" novalidate
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
         <div class="form-group">
           <label for="ID_Solicitud">Solicitud *</label>
           <select id="ID_Solicitud" required>
@@ -66,7 +81,8 @@
 
         <div class="form-group" style="grid-column: 1 / -1;">
           <label for="Condiciones_entrega">Condiciones de Entrega *</label>
-          <input type="text" id="Condiciones_entrega" placeholder="Ej. Equipo entregado con cargador, sin daños visibles" required />
+          <input type="text" id="Condiciones_entrega"
+            placeholder="Ej. Equipo entregado con cargador, sin daños visibles" required />
           <span class="error-msg" id="error-Condiciones_entrega"></span>
         </div>
 
@@ -81,18 +97,23 @@
       </form>
     </section>
 
-    <section>
-      <h2 class="section-title">LISTADO DE ASIGNACIONES</h2>
+    <section aria-labelledby="subtitulo-tabla-asignaciones">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">ENTREGAS</span>
+          <h2 class="section-title" id="subtitulo-tabla-asignaciones">LISTADO DE ASIGNACIONES</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Solicitud / Beneficiario</th>
-              <th>Equipo Vinculado</th>
-              <th>Estado Equipo</th>
-              <th>Fechas</th>
-              <th>Condiciones / Recomendaciones</th>
+              <th>ID Asignación</th>
+              <th>ID Solicitud</th>
+              <th>Fecha Asignación</th>
+              <th>Fecha Entrega</th>
+              <th>Condiciones Entrega</th>
+              <th>Recomendación</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -107,4 +128,5 @@
   <script type="module" src="/src/js/asignaciones.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>

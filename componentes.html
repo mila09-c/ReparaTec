@@ -1,29 +1,45 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Componentes de Equipo — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-      <div>
-        <h1 class="section-title" style="margin-bottom: 0.25rem;">COMPONENTES Y REFACCIONES</h1>
-        <p style="margin: 0; opacity: 0.8;">Inventario de refacciones y consumo por reparación.</p>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-componentes">
+      <div class="welcome-content">
+        <span class="welcome-badge">TALLER</span>
+        <h1 id="titulo-componentes">COMPONENTES Y REFACCIONES</h1>
+        <p>Inventario de refacciones y consumo por reparación.</p>
       </div>
-      <div style="display: flex; gap: 0.75rem;">
-        <a href="/diagnosticos.html" class="module-link">Ver Diagnósticos &rarr;</a>
-        <a href="/reparaciones.html" class="module-link">Ver Reparaciones &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-taller-componentes">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Taller</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/componentes.html" class="card-dropdown-item" role="menuitem">Componentes / Refacciones</a>
+            <a href="/diagnosticos.html" class="card-dropdown-item" role="menuitem">Diagnósticos</a>
+            <a href="/reparaciones.html" class="card-dropdown-item" role="menuitem">Reparaciones</a>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <section style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+    <div id="mensaje-estado" style="margin-bottom: 1.25rem;"></div>
+
+    <section
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
       <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Registrar Nuevo Componente</h2>
-      <form id="form-componente" novalidate style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+      <form id="form-componente" novalidate
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
         <div class="form-group">
           <label for="Nombre_componente">Nombre del Componente *</label>
           <input type="text" id="Nombre_componente" placeholder="Ej. Memoria RAM 8GB DDR4" required />
@@ -71,8 +87,13 @@
       </form>
     </section>
 
-    <section style="margin-bottom: 2.5rem;">
-      <h2 class="section-title">CATÁLOGO DE COMPONENTES</h2>
+    <section style="margin-bottom: 2.5rem;" aria-labelledby="subtitulo-catalogo-componentes">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">REFACCIONES</span>
+          <h2 class="section-title" id="subtitulo-catalogo-componentes">CATÁLOGO DE COMPONENTES</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -91,8 +112,14 @@
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title">DETALLES DE COMPONENTES (USO EN REPARACIONES)</h2>
+    <section aria-labelledby="subtitulo-detalles-componentes">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">CONSUMO</span>
+          <h2 class="section-title" id="subtitulo-detalles-componentes">DETALLES DE COMPONENTES (USO EN REPARACIONES)
+          </h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -116,4 +143,5 @@
   <script type="module" src="/src/js/componentes.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>

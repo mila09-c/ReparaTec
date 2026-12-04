@@ -1,41 +1,66 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DETALLES DE USUARIO — REPARATEC</title>
-    <link rel="stylesheet" href="/src/css/home.css" />
-    <link rel="stylesheet" href="/src/css/usuarios.css" />
-  </head>
-  <body>
-    <div id="header-container"></div>
 
-    <main class="container">
-      <div id="detalle-usuario" class="card">
-        <h2 class="card-title">DETALLES DE USUARIO</h2>
-        <div class="detail-group"><strong>ID:</strong> <span id="det-id"></span></div>
-        <div class="detail-group"><strong>Nombre Completo:</strong> <span id="det-nombre"></span></div>
-        <div class="detail-group"><strong>Correo:</strong> <span id="det-correo"></span></div>
-        <div class="detail-group"><strong>Teléfono:</strong> <span id="det-telefono"></span></div>
-        <div class="detail-group"><strong>Rol:</strong> <span id="det-rol"></span></div>
-        <div class="detail-group"><strong>Fecha de Registro:</strong> <span id="det-fecha"></span></div>
-        <div class="detail-group"><strong>Estado:</strong> <span id="det-estado"></span></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle de Usuario — REPARATEC</title>
+  <link rel="stylesheet" href="/src/css/home.css" />
+  <link rel="stylesheet" href="/src/css/usuarios.css" />
+</head>
 
-        <div class="form-actions">
-          <a href="/usuarios-lista.html" class="btn btn-secondary">Volver a la lista</a>
-          <a id="btn-editar-detalle" href="#" class="btn btn-primary">Editar</a>
+<body>
+  <div id="header-container"></div>
+
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-detalle-usuario">
+      <div class="welcome-content">
+        <span class="welcome-badge">USUARIOS</span>
+        <h1 id="titulo-detalle-usuario">DETALLE DE USUARIO</h1>
+        <p>Información de la cuenta, rol asignado y estado en el sistema.</p>
+      </div>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-usuario-detalle">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Navegar Usuarios</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/usuarios-lista.html" class="card-dropdown-item" role="menuitem">Listado de Usuarios</a>
+            <a href="/usuario-form.html" class="card-dropdown-item" role="menuitem">+ Nuevo Usuario</a>
+            <a href="/home.html" class="card-dropdown-item" role="menuitem">Ir al Inicio</a>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div id="mensaje-no-existe" class="card error-message" style="display: none;">
-        <p>El usuario solicitado no existe.</p>
+    <div id="detalle-usuario" class="card"
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.75rem; box-shadow: var(--sombra-suave);">
+      <h2 class="card-title">DETALLES DE USUARIO</h2>
+      <div class="detail-group"><strong>ID:</strong> <span id="det-id"></span></div>
+      <div class="detail-group"><strong>Nombre Completo:</strong> <span id="det-nombre"></span></div>
+      <div class="detail-group"><strong>Correo:</strong> <span id="det-correo"></span></div>
+      <div class="detail-group"><strong>Teléfono:</strong> <span id="det-telefono"></span></div>
+      <div class="detail-group"><strong>Rol:</strong> <span id="det-rol"></span></div>
+      <div class="detail-group"><strong>Fecha de Registro:</strong> <span id="det-fecha"></span></div>
+      <div class="detail-group"><strong>Estado:</strong> <span id="det-estado"></span></div>
+
+      <div class="form-actions">
         <a href="/usuarios-lista.html" class="btn btn-secondary">Volver a la lista</a>
+        <a id="btn-editar-detalle" href="#" class="btn btn-primary">Editar</a>
       </div>
-    </main>
+    </div>
 
-    <div id="footer-container"></div>
+    <div id="mensaje-no-existe" class="card error-message" style="display: none;">
+      <p>El usuario solicitado no existe.</p>
+      <a href="/usuarios-lista.html" class="btn btn-secondary">Volver a la lista</a>
+    </div>
+  </main>
 
-    <script type="module" src="/src/js/proteccion.js"></script>
-    <script type="module" src="/src/js/usuarios.js"></script>
-  </body>
+  <div id="footer-container"></div>
+
+  <script type="module" src="/src/js/proteccion.js"></script>
+  <script type="module" src="/src/js/usuarios.js"></script>
+</body>
+
 </html>

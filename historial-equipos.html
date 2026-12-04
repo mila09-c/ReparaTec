@@ -1,29 +1,48 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Historial de Equipos — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-      <div>
-        <h1 class="section-title" style="margin-bottom: 0.25rem;">HISTORIAL DE EQUIPOS</h1>
-        <p style="margin: 0; opacity: 0.8;">Trazabilidad de movimientos y entregas</p>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-historial-equipos">
+      <div class="welcome-content">
+        <span class="welcome-badge">TRAZABILIDAD</span>
+        <h1 id="titulo-historial-equipos">HISTORIAL DE EQUIPOS</h1>
+        <p>Trazabilidad de movimientos y entregas.</p>
       </div>
-      <div style="display: flex; gap: 0.75rem;">
-        <a href="/asignaciones.html" class="module-link">Asignaciones &rarr;</a>
-        <a href="/equipos.html" class="module-link">Inventario de Equipos &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-historial-equipos">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Equipos</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/formulario-equipo.html" class="card-dropdown-item" role="menuitem">Registrar Equipo</a>
+            <a href="/asignaciones.html" class="card-dropdown-item" role="menuitem">Asignaciones</a>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
     <div id="mensaje-estado" style="margin-bottom: 1rem;"></div>
 
-    <section>
+    <section aria-labelledby="subtitulo-tabla-historial">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">MOVIMIENTOS</span>
+          <h2 class="section-title" id="subtitulo-tabla-historial">REGISTRO DE MOVIMIENTOS</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -49,4 +68,5 @@
   <script type="module" src="/src/js/historial-equipos.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>

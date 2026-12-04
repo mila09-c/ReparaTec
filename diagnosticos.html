@@ -1,29 +1,45 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diagnosticos — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
-  <main>
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-      <div>
-        <h1 class="section-title" style="margin-bottom: 0.25rem;">DIAGNÓSTICOS TÉCNICOS</h1>
-        <p style="margin: 0; opacity: 0.8;">Evaluación inicial de fallas y refacciones requeridas por equipo</p>
+  <main class="home-main">
+    <section class="welcome-banner" aria-labelledby="titulo-diagnosticos">
+      <div class="welcome-content">
+        <span class="welcome-badge">TALLER</span>
+        <h1 id="titulo-diagnosticos">DIAGNÓSTICOS TÉCNICOS</h1>
+        <p>Evaluación inicial de fallas y refacciones requeridas por equipo.</p>
       </div>
-      <div style="display: flex; gap: 0.75rem;">
-        <a href="/reparaciones.html" class="module-link">Ver Reparaciones &rarr;</a>
-        <a href="/componentes.html" class="module-link">Ver Componentes &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-taller-diagnosticos">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Taller</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/diagnosticos.html" class="card-dropdown-item" role="menuitem">Diagnósticos</a>
+            <a href="/reparaciones.html" class="card-dropdown-item" role="menuitem">Reparaciones</a>
+            <a href="/componentes.html" class="card-dropdown-item" role="menuitem">Componentes / Refacciones</a>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <section style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+    <div id="mensaje-estado" style="margin-bottom: 1.25rem;"></div>
+
+    <section
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
       <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Nuevo Diagnóstico</h2>
-      <form id="form-diagnostico" novalidate style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+      <form id="form-diagnostico" novalidate
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
         <div class="form-group">
           <label for="ID_Equipo">Equipo *</label>
           <select id="ID_Equipo" required>
@@ -52,7 +68,8 @@
 
         <div class="form-group" style="grid-column: 1 / -1;">
           <label for="Problema_detectado">Problema Detectado *</label>
-          <input type="text" id="Problema_detectado" placeholder="Ej. Falla de encendido, pantalla sin retroiluminación..." required />
+          <input type="text" id="Problema_detectado"
+            placeholder="Ej. Falla de encendido, pantalla sin retroiluminación..." required />
           <span class="error-msg" id="error-Problema_detectado"></span>
         </div>
 
@@ -72,8 +89,13 @@
       </form>
     </section>
 
-    <section>
-      <h2 class="section-title">LISTADO DE DIAGNÓSTICOS</h2>
+    <section aria-labelledby="subtitulo-tabla-diagnosticos">
+      <div class="section-header-row">
+        <div>
+          <span class="section-tag">REVISIÓN</span>
+          <h2 class="section-title" id="subtitulo-tabla-diagnosticos">LISTADO DE DIAGNÓSTICOS</h2>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -98,4 +120,5 @@
   <script type="module" src="/src/js/diagnosticos.js"></script>
   <script type="module" src="/src/js/proteccion.js"></script>
 </body>
+
 </html>

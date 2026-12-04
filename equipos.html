@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inventario de Equipos — ReparaTec</title>
   <link rel="stylesheet" href="/src/css/home.css" />
 </head>
+
 <body>
   <div id="header-container"></div>
 
@@ -18,6 +20,18 @@
       </div>
       <div class="welcome-actions">
         <a href="/formulario-equipo.html" class="btn-positivo">+ Registrar Equipo</a>
+        <div class="card-dropdown" id="submenu-equipos">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Equipos</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/formulario-equipo.html" class="card-dropdown-item" role="menuitem">Registrar Equipo</a>
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/donaciones.html" class="card-dropdown-item" role="menuitem">Donaciones</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -33,12 +47,10 @@
         <table>
           <thead>
             <tr>
-              <th>Código / Serie</th>
-              <th>Categoría</th>
+              <th>Código</th>
               <th>Marca y Modelo</th>
               <th>Especificaciones</th>
               <th>Sistema Operativo</th>
-              <th>Perfil</th>
               <th>Estado</th>
               <th>Acciones</th>
             </tr>
@@ -54,4 +66,5 @@
   <script type="module" src="/src/js/proteccion.js"></script>
   <script type="module" src="/src/js/equipos-lista.js"></script>
 </body>
+
 </html>

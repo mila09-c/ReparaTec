@@ -1,48 +1,76 @@
 import { api } from './api.js'
 import { guardarSesion, obtenerUsuario } from './sesion.js'
 
-if (obtenerUsuario()) location.replace('home.html')
+if (obtenerUsuario()) {
+  location.replace('home.html')
+}
 
 const formulario = document.querySelector('#form-login')
-const errorGeneral = document.querySelector('#error-login')
+const error = document.querySelector('#error-login')
 const errorCorreo = document.querySelector('#error-Correo')
 const errorContrasena = document.querySelector('#error-Contrasena')
-const boton = formulario.querySelector('button[type="submit"]')
+const boton = formulario.querySelector('button')
+const textoOriginal = boton.textContent.trim() || 'Iniciar sesión'
+
+function ocultarErrores() {
+  error.hidden = true
+  error.textContent = ''
+
+  if (errorCorreo) {
+    errorCorreo.hidden = true
+    errorCorreo.textContent = ''
+  }
+
+  if (errorContrasena) {
+    errorContrasena.hidden = true
+    errorContrasena.textContent = ''
+  }
+}
 
 formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault()
-
-  // Limpiar errores previos
-  errorGeneral.hidden = true
-  errorCorreo.textContent = ''
-  errorContrasena.textContent = ''
+  ocultarErrores()
 
   const datos = Object.fromEntries(new FormData(formulario))
+  const correo = datos.email?.trim() ?? ''
+  const password = datos.password ?? ''
+  let invalido = false
 
-  let valido = true
-  if (!datos.email?.trim()) {
-    errorCorreo.textContent = 'Ingresa tu correo electrónico.'
-    valido = false
+  if (!correo) {
+    if (errorCorreo) {
+      errorCorreo.textContent = 'Ingresa tu correo electrónico.'
+      errorCorreo.hidden = false
+    }
+    invalido = true
   }
-  if (!datos.password?.trim()) {
-    errorContrasena.textContent = 'Ingresa tu contraseña.'
-    valido = false
+
+  if (!password) {
+    if (errorContrasena) {
+      errorContrasena.textContent = 'Ingresa tu contraseña.'
+      errorContrasena.hidden = false
+    }
+    invalido = true
   }
-  if (!valido) return
+
+  if (invalido) return
 
   boton.disabled = true
-  boton.textContent = 'Verificando...'
+  boton.textContent = 'Entrando...'
 
   try {
-    const respuesta = await api.post('/api/auth/login', datos)
+    const respuesta = await api.post('/api/auth/login', {
+      email: correo,
+      password,
+    })
 
-    guardarSesion(respuesta.token, respuesta.user)
+    const usuario = respuesta.user ?? respuesta.usuario
+    guardarSesion(respuesta.token, usuario)
     location.href = 'home.html'
   } catch (e) {
-    errorGeneral.textContent = e.message || 'Datos incorrectos. Intenta de nuevo.'
-    errorGeneral.hidden = false
+    error.textContent = e.message
+    error.hidden = false
   } finally {
     boton.disabled = false
-    boton.textContent = 'Iniciar sesión'
+    boton.textContent = textoOriginal
   }
 })
