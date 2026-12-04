@@ -1,4 +1,4 @@
-import { cargarParciales } from './main.js'
+import { cargarParciales, claseEstado } from './main.js'
 import { obtenerTecnicos } from './datos_equipo.js'
 import {
   obtenerDiagnosticos,
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <td>#${idTec}</td>
             <td><strong>${nombre}</strong></td>
             <td>${especialidad}</td>
-            <td><span class="estado-pill">${disponibilidad}</span></td>
+            <td><span class="${claseEstado(disponibilidad)}">${disponibilidad}</span></td>
           </tr>
         `
       })
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <td>${tecNombre}</td>
             <td>Inicio: ${fInicio}<br><small>Fin: ${fTermino || 'Pendiente'}</small></td>
             <td>Est: $${cEst.toFixed(2)}<br><small>Final: $${cFin.toFixed(2)}</small></td>
-            <td><span class="estado-pill">${estadoRep}</span></td>
+            <td><span class="${claseEstado(estadoRep)}">${estadoRep}</span></td>
           </tr>
         `
       })
@@ -198,10 +198,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
 
-    ;['ID_Diagnostico', 'ID_Tecnico', 'Fecha_inicio', 'Costo_estimado', 'Estado_reparacion', 'Descripcion_trabajo'].forEach((id) => {
-      const el = document.getElementById(`error-${id}`)
-      if (el) el.textContent = ''
-    })
+      ;['ID_Diagnostico', 'ID_Tecnico', 'Fecha_inicio', 'Costo_estimado', 'Estado_reparacion', 'Descripcion_trabajo'].forEach((id) => {
+        const el = document.getElementById(`error-${id}`)
+        if (el) el.textContent = ''
+      })
 
     let valido = true
     const idDiag = diagSelect?.value ?? ''

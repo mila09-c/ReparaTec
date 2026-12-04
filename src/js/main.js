@@ -49,6 +49,25 @@ export function crearEtiqueta(texto) {
   return etiqueta
 }
 
+export function claseEstado(estado = '') {
+  const limpio = String(estado)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+
+  if (['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo'].includes(limpio)) {
+    return 'estado-pill estado-cancelada'
+  }
+  if (['pendiente', 'en proceso', 'proceso', 'regular', 'programada'].includes(limpio)) {
+    return 'estado-pill estado-pendiente'
+  }
+  if (['en revision', 'revision', 'asignado', 'asignada'].includes(limpio)) {
+    return 'estado-pill estado-info'
+  }
+  return 'estado-pill'
+}
+
 export async function cargarParciales({ mostrarNav = true } = {}) {
   const headerCont = document.getElementById('header-container')
   const footerCont = document.getElementById('footer-container')

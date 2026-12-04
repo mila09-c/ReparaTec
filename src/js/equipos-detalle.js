@@ -1,4 +1,4 @@
-import { cargarParciales } from './main.js'
+import { cargarParciales, claseEstado } from './main.js'
 import { obtenerEquipo, obtenerHistorialPorEquipo } from './datos_equipo.js'
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <span style="font-size: 0.85rem; color: var(--color-primario); font-weight: 600;">EQUIPO #${idEq} · ${categoria}</span>
             <h1 style="font-size: 1.5rem; font-weight: 700;">${marca} ${modelo}</h1>
           </div>
-          <span class="estado-pill">${estadoEq}</span>
+          <span class="${claseEstado(estadoEq)}">${estadoEq}</span>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; font-size: 0.95rem;">
@@ -117,17 +117,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         `
       } else {
         tbodyHistorial.innerHTML = historial
-          .map(
-            (mov) => `
+          .map((mov) => {
+            const tipoMov = mov.Tipo_movimiento ?? mov.tipo_movimiento ?? 'N/D'
+            return `
             <tr>
               <td>${mov.Fecha_movimiento ?? mov.fecha_movimiento ?? 'N/D'}</td>
-              <td><span class="estado-pill">${mov.Tipo_movimiento ?? mov.tipo_movimiento ?? 'N/D'}</span></td>
+              <td><span class="${claseEstado(tipoMov)}">${tipoMov}</span></td>
               <td>${mov.Descripcion ?? mov.descripcion ?? ''}</td>
               <td>${mov.Ubicacion_anterior ?? mov.ubicacion_anterior ?? 'N/D'}</td>
               <td>${mov.Ubicacion_nueva ?? mov.ubicacion_nueva ?? 'N/D'}</td>
             </tr>
           `
-          )
+          })
           .join('')
       }
     } catch (error) {

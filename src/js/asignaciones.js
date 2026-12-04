@@ -1,4 +1,4 @@
-import { cargarParciales } from './main.js'
+import { cargarParciales, claseEstado } from './main.js'
 import {
   obtenerBeneficiariosApi,
   obtenerSolicitudesApi,
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <td>${fechaEnt || 'Pendiente'}</td>
               <td>${condiciones}</td>
               <td>${recomendacion || 'Sin recomendaciones'}</td>
-              <td><span class="estado-pill">${estado}</span></td>
+              <td><span class="${claseEstado(estado)}">${estado}</span></td>
             </tr>
           `
         })
@@ -149,10 +149,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
 
-    ;['ID_Solicitud', 'ID_Equipo', 'Fecha_programada', 'Estado', 'Condiciones_entrega'].forEach((id) => {
-      const el = document.getElementById(`error-${id}`)
-      if (el) el.textContent = ''
-    })
+      ;['ID_Solicitud', 'ID_Equipo', 'Fecha_programada', 'Estado', 'Condiciones_entrega'].forEach((id) => {
+        const el = document.getElementById(`error-${id}`)
+        if (el) el.textContent = ''
+      })
 
     const idSol = solSelect?.value ?? ''
     const idEq = eqSelect?.value ?? ''

@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  --color-primario: #0EA5E9;          
+  --color-primario: #0EA5E9;
   --color-primario-hover: #0284C7;
-  --color-positivo: #10B981;          
+  --color-positivo: #10B981;
   --color-positivo-hover: #059669;
-  --color-acento-calido: #F59E0B;     
+  --color-acento-calido: #F59E0B;
   --color-acento-calido-hover: #D97706;
   --color-acento-oscuro: #0B1120;
   --color-acento-oscuro-hover: #1E293B;
@@ -39,7 +39,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: 'Plus Jakarta Sans', sans-serif;
   letter-spacing: -0.025em;
 }
@@ -91,4 +94,44 @@ a {
 .btn-accion-tabla:hover {
   background-color: var(--color-primario);
   color: var(--color-blanco);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-blanco);
+  color: var(--color-texto);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+}
+
+.error-msg {
+  font-size: 0.78rem;
+  color: var(--color-error);
+  min-height: 1rem;
 }

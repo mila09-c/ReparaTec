@@ -1,4 +1,4 @@
-import { cargarParciales } from './main.js'
+import { cargarParciales, claseEstado } from './main.js'
 import { obtenerEquipos } from './datos_equipo.js'
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <td>${marca} ${modelo} <small style="display:block; opacity:0.75;">${categoria}</small></td>
             <td>${procesador} / ${ram}</td>
             <td>${so}</td>
-            <td><span class="estado-pill">${estado}</span></td>
+            <td><span class="${claseEstado(estado)}">${estado}</span></td>
             <td>
               <a href="detalle-equipo.html?id=${idEq}" class="btn-accion-tabla">Ver detalle</a>
             </td>
