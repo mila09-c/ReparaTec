@@ -1,5 +1,5 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
-import { puedeEntrar } from './permisos.js'
+import { puedeEntrar, normalizarTexto } from './permisos.js'
 
 const PAGINAS_PUBLICAS = ['login', 'registro', 'index', '']
 const paginaActual = location.pathname.split('/').pop().replace('.html', '')
@@ -14,11 +14,6 @@ if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
     location.replace('home.html')
     throw new Error('Sin permiso para esta página')
   }
-}
-
-function normalizar(val = '', sinAcentos = false) {
-  const texto = String(val ?? '').toLowerCase().trim()
-  return sinAcentos ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : texto
 }
 
 export function formatearFecha(fecha) {
@@ -45,7 +40,7 @@ export function iniciales(nombre) {
 
 export function crearEtiqueta(texto) {
   const etiqueta = document.createElement('span')
-  etiqueta.className = `etiqueta etiqueta-${normalizar(texto).replace(/^en\s+/, '').replace(/\s+/g, '-')}`
+  etiqueta.className = `etiqueta etiqueta-${normalizarTexto(texto, false).replace(/^en\s+/, '').replace(/\s+/g, '-')}`
   etiqueta.textContent = texto
   return etiqueta
 }
@@ -57,7 +52,7 @@ const ESTADOS = [
 ]
 
 export function claseEstado(estado = '') {
-  const limpio = normalizar(estado, true)
+  const limpio = normalizarTexto(estado)
   return ESTADOS.find(([, lista]) => lista.includes(limpio))?.[0] ?? 'estado-pill'
 }
 
@@ -120,52 +115,57 @@ function cerrarMenus(excepto = null) {
   }
 }
 
-function manejarToggleMenu(event, contenedor, btnSelector) {
-  event.preventDefault()
-  event.stopPropagation()
+function alternarContenedor(contenedor, btnSelector, event = null) {
+  if (event) {
+    event.preventDefault()
+    event.stopPropagation()
+  }
   const abrir = !contenedor.classList.contains('open')
   cerrarMenus(abrir ? contenedor : null)
   setMenuOpen(contenedor, btnSelector, abrir)
 }
 
-function crearEnlace(texto, pagina, clase, activa) {
-  const a = document.createElement('a')
-  a.href = `/${pagina}.html`
-  a.className = `${clase}${activa === pagina ? ' activo' : ''}`
-  a.dataset.pagina = pagina
-  a.textContent = texto
-  return a
-}
-
-function crearEnlaceSimple(grupo, activa) {
-  const [[texto, pagina]] = grupo.items
-  const li = document.createElement('li')
-  li.className = 'nav-item'
-  li.appendChild(crearEnlace(texto, pagina, 'nav-link', activa))
-  return li
-}
-
-function crearDesplegable(grupo, permitidos, activa) {
-  const li = document.createElement('li')
-  li.className = 'nav-item nav-dropdown'
-
-  const btn = document.createElement('button')
-  btn.type = 'button'
-  btn.className = `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`
-  btn.setAttribute('aria-expanded', 'false')
-  btn.setAttribute('aria-controls', grupo.id)
-  btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
-  btn.addEventListener('click', (e) => manejarToggleMenu(e, li, '.nav-dropdown-toggle'))
-
-  const submenu = document.createElement('ul')
-  submenu.className = 'nav-submenu'
-  submenu.id = grupo.id
-
-  for (const [texto, pagina] of permitidos) {
-    const subLi = document.createElement('li')
-    subLi.appendChild(crearEnlace(texto, pagina, 'nav-submenu-link', activa))
-    submenu.appendChild(subLi)
+function crearElemento(tag, attrs = {}, hijos = []) {
+  const el = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'text') el.textContent = v
+    else if (k === 'html') el.innerHTML = v
+    else el.setAttribute(k, v)
   }
+  el.append(...hijos)
+  return el
+}
+
+function crearEnlace(texto, pagina, clase, activa) {
+  return crearElemento('a', {
+    href: `/${pagina}.html`,
+    class: `${clase}${activa === pagina ? ' activo' : ''}`,
+    'data-pagina': pagina,
+    text: texto,
+  })
+}
+
+function crearItemMenu(grupo, permitidos, activa) {
+  if (!grupo.id) {
+    const [[texto, pagina]] = grupo.items
+    return crearElemento('li', { class: 'nav-item' }, [crearEnlace(texto, pagina, 'nav-link', activa)])
+  }
+
+  const esActivo = permitidos.some(([, p]) => p === activa)
+  const li = crearElemento('li', { class: 'nav-item nav-dropdown' })
+  const btn = crearElemento('button', {
+    type: 'button',
+    class: `nav-link nav-dropdown-toggle${esActivo ? ' activo' : ''}`,
+    'aria-expanded': 'false',
+    'aria-controls': grupo.id,
+    html: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+  })
+  btn.addEventListener('click', (e) => alternarContenedor(li, '.nav-dropdown-toggle', e))
+
+  const subItems = permitidos.map(([texto, pagina]) =>
+    crearElemento('li', {}, [crearEnlace(texto, pagina, 'nav-submenu-link', activa)])
+  )
+  const submenu = crearElemento('ul', { class: 'nav-submenu', id: grupo.id }, subItems)
 
   li.append(btn, submenu)
   return li
@@ -175,25 +175,14 @@ let eventosListos = false
 
 function enlazarEventos() {
   if (eventosListos) return
-
   document.addEventListener('click', (e) => {
     for (const { contenedor, toggle } of MENUS_CONFIG) {
-      const btn = e.target.closest(toggle)
-      const item = btn?.closest(contenedor)
-      if (item) {
-        manejarToggleMenu(e, item, toggle)
-        return
-      }
+      const item = e.target.closest(toggle)?.closest(contenedor)
+      if (item) return alternarContenedor(item, toggle, e)
     }
-    if (!MENUS_CONFIG.some(({ contenedor }) => e.target.closest(contenedor))) {
-      cerrarMenus()
-    }
+    if (!MENUS_CONFIG.some(({ contenedor }) => e.target.closest(contenedor))) cerrarMenus()
   })
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cerrarMenus()
-  })
-
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && cerrarMenus())
   eventosListos = true
 }
 
@@ -205,12 +194,8 @@ function renderizarMenu(rolActual) {
 
   for (const grupo of MENU) {
     const permitidos = grupo.items.filter(([, pagina]) => puedeEntrar(pagina, rolActual))
-    if (!permitidos.length) continue
-    navList.appendChild(
-      grupo.id ? crearDesplegable(grupo, permitidos, activa) : crearEnlaceSimple(grupo, activa)
-    )
+    if (permitidos.length) navList.appendChild(crearItemMenu(grupo, permitidos, activa))
   }
-
   enlazarEventos()
 }
 
@@ -225,19 +210,21 @@ async function cargarParcial(id, ruta) {
   }
 }
 
-function obtenerNombreUsuario(sesion) {
-  if (sesion.name) return sesion.name
-  const nombre = sesion.nombre_usuario ?? sesion.Nombre_Usuario
-  const apellido = sesion.apellido ?? sesion.Apellido
-  const completo = [nombre, apellido].filter(Boolean).join(' ')
-  return completo || sesion.correo || sesion.email || 'Usuario'
+function campo(obj, ...claves) {
+  for (const c of claves) {
+    if (obj?.[c]) return obj[c]
+  }
+  return ''
 }
 
 function hidratarSesion(sesion) {
-  const nombre = obtenerNombreUsuario(sesion)
+  const completo = [campo(sesion, 'nombre_usuario', 'Nombre_Usuario'), campo(sesion, 'apellido', 'Apellido')]
+    .filter(Boolean)
+    .join(' ')
+  const nombre = campo(sesion, 'name') || completo || campo(sesion, 'correo', 'email') || 'Usuario'
+
   const elNombre = document.querySelector('#nombre-usuario')
   const elAvatar = document.querySelector('#avatar-usuario')
-
   if (elNombre) elNombre.textContent = nombre
   if (elAvatar) elAvatar.textContent = iniciales(nombre)
 
@@ -246,7 +233,7 @@ function hidratarSesion(sesion) {
     cerrarSesion()
   })
 
-  renderizarMenu(sesion.role ?? sesion.rol)
+  renderizarMenu(campo(sesion, 'role', 'rol'))
 }
 
 export async function cargarParciales({ mostrarNav = true } = {}) {
@@ -258,14 +245,9 @@ export async function cargarParciales({ mostrarNav = true } = {}) {
   if (!mostrarNav) document.querySelector('.menu')?.setAttribute('hidden', '')
 
   const sesion = obtenerUsuario()
-  if (sesion) {
-    hidratarSesion(sesion)
-  } else {
-    enlazarEventos()
-  }
+  if (sesion) hidratarSesion(sesion)
+  else enlazarEventos()
 
   const seccion = document.body.dataset.seccion
-  if (seccion) {
-    document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
-  }
+  if (seccion) document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
 }

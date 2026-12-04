@@ -25,18 +25,15 @@ export const permisos = {
   'historial-equipos': ['admin', 'tecnico', 'beneficiario'],
 }
 
-export function normalizarRol(rol) {
-  if (!rol) return ''
-  return String(rol)
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+export function normalizarTexto(valor, sinAcentos = true) {
+  if (!valor) return ''
+  const texto = String(valor).trim().toLowerCase()
+  return sinAcentos ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : texto
 }
 
 export function puedeEntrar(pagina, rol) {
   if (!pagina) return true
   const roles = permisos[pagina]
   if (!roles) return true
-  return roles.includes(normalizarRol(rol))
+  return roles.includes(normalizarTexto(rol))
 }
