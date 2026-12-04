@@ -115,7 +115,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div>
               <div class="module-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                 <h3 style="font-size: 1.1rem; font-weight: 600;">${mod.titulo || mod.nombre}</h3>
-                <span class="badge-count" style="background-color: rgba(37, 99, 235, 0.1); color: var(--color-primario); font-weight: 700; font-size: 0.85rem; padding: 0.25rem 0.65rem; border-radius: 999px;">${mod.total ?? 0}</span>
               </div>
               <p style="font-size: 0.9rem; color: var(--color-texto-suave); margin-bottom: 1.25rem;">${mod.descripcion}</p>
             </div>
