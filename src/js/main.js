@@ -72,21 +72,16 @@ export function claseEstado(estado = '') {
   return 'estado-pill'
 }
 
-const ESTRUCTURA_MENU = [
-  {
-    tipo: 'link',
-    texto: 'Inicio',
-    pagina: 'home',
-    href: '/home.html',
-  },
+const MENU_CONFIG = [
+  { tipo: 'link', texto: 'Inicio', pagina: 'home' },
   {
     tipo: 'dropdown',
     id: 'menu-equipos',
     texto: 'Equipos',
     items: [
-      { texto: 'Inventario de Equipos', pagina: 'equipos', href: '/equipos.html' },
-      { texto: 'Historial de Equipos', pagina: 'historial-equipos', href: '/historial-equipos.html' },
-      { texto: 'Registrar Equipo', pagina: 'formulario-equipo', href: '/formulario-equipo.html' },
+      ['Inventario de Equipos', 'equipos'],
+      ['Historial de Equipos', 'historial-equipos'],
+      ['Registrar Equipo', 'formulario-equipo'],
     ],
   },
   {
@@ -94,9 +89,9 @@ const ESTRUCTURA_MENU = [
     id: 'menu-taller',
     texto: 'Taller',
     items: [
-      { texto: 'Reparaciones', pagina: 'reparaciones', href: '/reparaciones.html' },
-      { texto: 'Diagnósticos', pagina: 'diagnosticos', href: '/diagnosticos.html' },
-      { texto: 'Componentes / Refacciones', pagina: 'componentes', href: '/componentes.html' },
+      ['Reparaciones', 'reparaciones'],
+      ['Diagnósticos', 'diagnosticos'],
+      ['Componentes / Refacciones', 'componentes'],
     ],
   },
   {
@@ -104,11 +99,11 @@ const ESTRUCTURA_MENU = [
     id: 'menu-operacion',
     texto: 'Operación',
     items: [
-      { texto: 'Solicitudes', pagina: 'solicitudes', href: '/solicitudes.html' },
-      { texto: 'Donaciones', pagina: 'donaciones', href: '/donaciones.html' },
-      { texto: 'Asignaciones', pagina: 'asignaciones', href: '/asignaciones.html' },
-      { texto: 'Beneficiarios', pagina: 'beneficiarios', href: '/beneficiarios.html' },
-      { texto: 'Evaluaciones', pagina: 'evaluaciones', href: '/evaluaciones.html' },
+      ['Solicitudes', 'solicitudes'],
+      ['Donaciones', 'donaciones'],
+      ['Asignaciones', 'asignaciones'],
+      ['Beneficiarios', 'beneficiarios'],
+      ['Evaluaciones', 'evaluaciones'],
     ],
   },
   {
@@ -116,32 +111,42 @@ const ESTRUCTURA_MENU = [
     id: 'menu-admin',
     texto: 'Administración',
     items: [
-      { texto: 'Usuarios', pagina: 'usuarios-lista', href: '/usuarios-lista.html' },
-      { texto: 'Nuevo Usuario', pagina: 'usuario-form', href: '/usuario-form.html' },
+      ['Usuarios', 'usuarios-lista'],
+      ['Nuevo Usuario', 'usuario-form'],
     ],
   },
 ]
 
+const TIPOS_DROPDOWN = [
+  ['.nav-dropdown', '.nav-dropdown-toggle'],
+  ['.card-dropdown', '.card-dropdown-btn'],
+]
+
 function cerrarDesplegables(selectorItem, selectorBoton, excepto = null) {
-  document.querySelectorAll(`${selectorItem}.open`).forEach((item) => {
-    if (item !== excepto) {
-      item.classList.remove('open')
-      item.querySelector(selectorBoton)?.setAttribute('aria-expanded', 'false')
-    }
-  })
+  for (const item of document.querySelectorAll(`${selectorItem}.open`)) {
+    if (item === excepto) continue
+    item.classList.remove('open')
+    item.querySelector(selectorBoton)?.setAttribute('aria-expanded', 'false')
+  }
+}
+
+function cerrarTodosLosDesplegables() {
+  for (const [selectorItem, selectorBoton] of TIPOS_DROPDOWN) {
+    cerrarDesplegables(selectorItem, selectorBoton)
+  }
 }
 
 function alternarDesplegable(contenedor, selectorItem, selectorBoton) {
   if (!contenedor) return
-  const estaAbierto = contenedor.classList.contains('open')
-  cerrarDesplegables(selectorItem, selectorBoton, estaAbierto ? null : contenedor)
-  contenedor.classList.toggle('open', !estaAbierto)
-  contenedor.querySelector(selectorBoton)?.setAttribute('aria-expanded', String(!estaAbierto))
+  const abrir = !contenedor.classList.contains('open')
+  cerrarDesplegables(selectorItem, selectorBoton, abrir ? contenedor : null)
+  contenedor.classList.toggle('open', abrir)
+  contenedor.querySelector(selectorBoton)?.setAttribute('aria-expanded', String(abrir))
 }
 
-function crearEnlaceMenu({ texto, pagina, href }, claseBase, paginaActiva) {
+function crearEnlace(texto, pagina, claseBase, paginaActiva) {
   const a = document.createElement('a')
-  a.href = href
+  a.href = `/${pagina}.html`
   a.className = `${claseBase}${paginaActiva === pagina ? ' activo' : ''}`
   a.dataset.pagina = pagina
   a.textContent = texto
@@ -162,32 +167,28 @@ function inicializarEventosGlobalesMenu() {
       return
     }
 
-    if (!e.target.closest('.nav-dropdown')) {
-      cerrarDesplegables('.nav-dropdown', '.nav-dropdown-toggle')
-    }
-    if (!e.target.closest('.card-dropdown')) {
-      cerrarDesplegables('.card-dropdown', '.card-dropdown-btn')
+    for (const [selectorItem, selectorBoton] of TIPOS_DROPDOWN) {
+      if (!e.target.closest(selectorItem)) {
+        cerrarDesplegables(selectorItem, selectorBoton)
+      }
     }
   })
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      cerrarDesplegables('.nav-dropdown', '.nav-dropdown-toggle')
-      cerrarDesplegables('.card-dropdown', '.card-dropdown-btn')
-    }
+    if (e.key === 'Escape') cerrarTodosLosDesplegables()
   })
 
   eventosMenuInicializados = true
 }
 
 function crearGrupoDropdown(grupo, rolActual, paginaActiva) {
-  const permitidos = grupo.items.filter((sub) => puedeEntrar(sub.pagina, rolActual))
+  const permitidos = grupo.items.filter(([, pagina]) => puedeEntrar(pagina, rolActual))
   if (!permitidos.length) return null
 
   const li = document.createElement('li')
   li.className = 'nav-item nav-dropdown'
 
-  const tieneActiva = permitidos.some((sub) => sub.pagina === paginaActiva)
+  const tieneActiva = permitidos.some(([, pagina]) => pagina === paginaActiva)
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.className = `nav-link nav-dropdown-toggle${tieneActiva ? ' activo' : ''}`
@@ -199,9 +200,9 @@ function crearGrupoDropdown(grupo, rolActual, paginaActiva) {
   submenu.className = 'nav-submenu'
   submenu.id = grupo.id
 
-  for (const sub of permitidos) {
+  for (const [texto, pagina] of permitidos) {
     const subLi = document.createElement('li')
-    subLi.appendChild(crearEnlaceMenu(sub, 'nav-submenu-link', paginaActiva))
+    subLi.appendChild(crearEnlace(texto, pagina, 'nav-submenu-link', paginaActiva))
     submenu.appendChild(subLi)
   }
 
@@ -211,8 +212,7 @@ function crearGrupoDropdown(grupo, rolActual, paginaActiva) {
     alternarDesplegable(li, '.nav-dropdown', '.nav-dropdown-toggle')
   })
 
-  li.appendChild(btn)
-  li.appendChild(submenu)
+  li.append(btn, submenu)
   return li
 }
 
@@ -223,44 +223,39 @@ function construirMenuDesplegable(rolActual) {
   navList.innerHTML = ''
   const paginaActiva = obtenerPaginaActual() || 'home'
 
-  for (const grupo of ESTRUCTURA_MENU) {
+  for (const grupo of MENU_CONFIG) {
     if (grupo.tipo === 'link') {
       if (!puedeEntrar(grupo.pagina, rolActual)) continue
       const li = document.createElement('li')
       li.className = 'nav-item'
-      li.appendChild(crearEnlaceMenu(grupo, 'nav-link', paginaActiva))
+      li.appendChild(crearEnlace(grupo.texto, grupo.pagina, 'nav-link', paginaActiva))
       navList.appendChild(li)
-    } else if (grupo.tipo === 'dropdown') {
-      const grupoLi = crearGrupoDropdown(grupo, rolActual, paginaActiva)
-      if (grupoLi) navList.appendChild(grupoLi)
+      continue
     }
+
+    const grupoLi = crearGrupoDropdown(grupo, rolActual, paginaActiva)
+    if (grupoLi) navList.appendChild(grupoLi)
   }
 
   inicializarEventosGlobalesMenu()
 }
 
-async function fetchParcial(ruta) {
+async function inyectarParcial(idContenedor, ruta) {
+  const contenedor = document.getElementById(idContenedor)
+  if (!contenedor) return
   try {
     const res = await fetch(ruta)
-    return res.ok ? await res.text() : ''
+    if (res.ok) contenedor.innerHTML = await res.text()
   } catch {
-    return ''
+    // No rompe el flujo si el parcial ya existe o falla la red
   }
 }
 
 export async function cargarParciales({ mostrarNav = true } = {}) {
-  const headerCont = document.getElementById('header-container')
-  const footerCont = document.getElementById('footer-container')
-
-  if (headerCont) {
-    const htmlHeader = await fetchParcial('./partials/header.html')
-    if (htmlHeader) headerCont.innerHTML = htmlHeader
-  }
-
-  if (footerCont) {
-    const htmlFooter = await fetchParcial('./partials/footer.html')
-    if (htmlFooter) footerCont.innerHTML = htmlFooter
-  }
+  await Promise.all([
+    inyectarParcial('header-container', './partials/header.html'),
+    inyectarParcial('footer-container', './partials/footer.html'),
+  ])
 
   if (!mostrarNav) {
     document.querySelector('.menu')?.setAttribute('hidden', '')
@@ -283,15 +278,12 @@ export async function cargarParciales({ mostrarNav = true } = {}) {
 
     if (elNombre) elNombre.textContent = nombreMostrar
     if (elAvatar) elAvatar.textContent = iniciales(nombreMostrar)
-    if (btnCerrar) {
-      btnCerrar.addEventListener('click', (e) => {
-        e.preventDefault()
-        cerrarSesion()
-      })
-    }
+    btnCerrar?.addEventListener('click', (e) => {
+      e.preventDefault()
+      cerrarSesion()
+    })
 
-    const rolActual = sesionActual.role ?? sesionActual.rol
-    construirMenuDesplegable(rolActual)
+    construirMenuDesplegable(sesionActual.role ?? sesionActual.rol)
   } else {
     inicializarEventosGlobalesMenu()
   }
