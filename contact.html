@@ -11,9 +11,33 @@
 <body>
     <div id="header-container"></div>
 
-    <main>
-        <h1>Contacto</h1>
-        <p id="mensaje"></p>
+    <main class="home-main">
+        <section class="welcome-banner" aria-labelledby="titulo-contacto">
+            <div class="welcome-content">
+                <span class="welcome-badge">SOPORTE</span>
+                <h1 id="titulo-contacto">CONTACTO</h1>
+                <p>Canales de atención y soporte de la plataforma ReparaTec.</p>
+            </div>
+            <div class="welcome-actions">
+                <div class="card-dropdown" id="submenu-contacto">
+                    <button type="button" class="card-dropdown-btn" aria-expanded="false">
+                        <span>Accesos Rápidos</span>
+                        <span class="nav-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="card-dropdown-menu" role="menu">
+                        <a href="/home.html" class="card-dropdown-item" role="menuitem">Ir al Inicio</a>
+                        <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+                        <a href="/solicitudes.html" class="card-dropdown-item" role="menuitem">Solicitudes</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.75rem; box-shadow: var(--sombra-suave);">
+            <h2 style="margin-bottom: 0.5rem; font-size: 1.15rem;">Información de Contacto</h2>
+            <p id="mensaje" style="color: var(--color-texto-suave);"></p>
+        </section>
     </main>
 
     <div id="footer-container"></div>

@@ -18,14 +18,25 @@
         <h1 id="titulo-detalle-equipo">DETALLE DE EQUIPO</h1>
         <p>Ficha técnica, diagnósticos, reparaciones y movimientos del equipo.</p>
       </div>
-      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-        <a href="/equipos.html" class="module-link">&larr; Volver al inventario</a>
+      <div class="welcome-actions">
         <div id="acciones-equipo"></div>
+        <div class="card-dropdown" id="submenu-detalle-equipo">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos Relacionados</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/reparaciones.html" class="card-dropdown-item" role="menuitem">Taller de Reparaciones</a>
+            <a href="/diagnosticos.html" class="card-dropdown-item" role="menuitem">Diagnósticos Técnicos</a>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="detalle-container"
-      style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
     </section>
 
     <section style="margin-bottom: 2rem;" aria-labelledby="subtitulo-reparaciones-equipo">

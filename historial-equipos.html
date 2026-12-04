@@ -18,9 +18,19 @@
         <h1 id="titulo-historial-equipos">HISTORIAL DE EQUIPOS</h1>
         <p>Trazabilidad de movimientos y entregas.</p>
       </div>
-      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/asignaciones.html" class="module-link">Asignaciones &rarr;</a>
-        <a href="/equipos.html" class="module-link">Inventario de Equipos &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-historial-equipos">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Equipos</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/historial-equipos.html" class="card-dropdown-item" role="menuitem">Historial de Equipos</a>
+            <a href="/equipos.html" class="card-dropdown-item" role="menuitem">Inventario de Equipos</a>
+            <a href="/formulario-equipo.html" class="card-dropdown-item" role="menuitem">Registrar Equipo</a>
+            <a href="/asignaciones.html" class="card-dropdown-item" role="menuitem">Asignaciones</a>
+          </div>
+        </div>
       </div>
     </section>
 

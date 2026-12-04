@@ -20,7 +20,17 @@
         <p>Cuentas registradas y roles asignados en el sistema.</p>
       </div>
       <div class="welcome-actions">
-        <a href="/usuario-form.html" class="btn-positivo">+ Nuevo Usuario</a>
+        <div class="card-dropdown" id="submenu-usuarios">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Acciones de Usuarios</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/usuario-form.html" class="card-dropdown-item" role="menuitem">+ Nuevo Usuario</a>
+            <a href="/usuarios-lista.html" class="card-dropdown-item" role="menuitem">Listado de Usuarios</a>
+            <a href="/home.html" class="card-dropdown-item" role="menuitem">Ir al Inicio</a>
+          </div>
+        </div>
       </div>
     </section>
 

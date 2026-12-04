@@ -18,16 +18,25 @@
         <h1 id="titulo-componentes">COMPONENTES Y REFACCIONES</h1>
         <p>Inventario de refacciones y consumo por reparación.</p>
       </div>
-      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/diagnosticos.html" class="module-link">Ver Diagnósticos &rarr;</a>
-        <a href="/reparaciones.html" class="module-link">Ver Reparaciones &rarr;</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-taller-componentes">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Módulos de Taller</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/componentes.html" class="card-dropdown-item" role="menuitem">Componentes / Refacciones</a>
+            <a href="/diagnosticos.html" class="card-dropdown-item" role="menuitem">Diagnósticos</a>
+            <a href="/reparaciones.html" class="card-dropdown-item" role="menuitem">Reparaciones</a>
+          </div>
+        </div>
       </div>
     </section>
 
     <div id="mensaje-estado" style="margin-bottom: 1.25rem;"></div>
 
     <section
-      style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--sombra-suave);">
       <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.15rem;">Registrar Nuevo Componente</h2>
       <form id="form-componente" novalidate
         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">

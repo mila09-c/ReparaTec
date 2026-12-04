@@ -19,13 +19,23 @@
         <h1 id="titulo-detalle-usuario">DETALLE DE USUARIO</h1>
         <p>Información de la cuenta, rol asignado y estado en el sistema.</p>
       </div>
-      <div class="welcome-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="/usuarios-lista.html" class="module-link">&larr; Volver a la lista</a>
+      <div class="welcome-actions">
+        <div class="card-dropdown" id="submenu-usuario-detalle">
+          <button type="button" class="card-dropdown-btn" aria-expanded="false">
+            <span>Navegar Usuarios</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-dropdown-menu" role="menu">
+            <a href="/usuarios-lista.html" class="card-dropdown-item" role="menuitem">Listado de Usuarios</a>
+            <a href="/usuario-form.html" class="card-dropdown-item" role="menuitem">+ Nuevo Usuario</a>
+            <a href="/home.html" class="card-dropdown-item" role="menuitem">Ir al Inicio</a>
+          </div>
+        </div>
       </div>
     </section>
 
     <div id="detalle-usuario" class="card"
-      style="background: var(--color-blanco); border: 1px solid var(--color-borde); border-top: 5px solid var(--color-acento-oscuro); border-radius: 0.75rem; padding: 1.75rem; box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);">
+      style="background-color: #F8FAFC; border: 1px solid var(--color-borde); border-top: 4px solid var(--color-primario); border-radius: var(--radio-lg); padding: 1.75rem; box-shadow: var(--sombra-suave);">
       <h2 class="card-title">DETALLES DE USUARIO</h2>
       <div class="detail-group"><strong>ID:</strong> <span id="det-id"></span></div>
       <div class="detail-group"><strong>Nombre Completo:</strong> <span id="det-nombre"></span></div>

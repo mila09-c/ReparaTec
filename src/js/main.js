@@ -1,18 +1,16 @@
 import { obtenerUsuario, cerrarSesion } from './sesion.js'
-import { puedeEntrar } from './permisos.js'
+import { puedeEntrar, normalizarRol } from './permisos.js'
 
-const usuario = obtenerUsuario()
+const PAGINAS_PUBLICAS = ['login', 'registro', 'index', '']
 const paginaActual = location.pathname.split('/').pop().replace('.html', '')
-const paginasPublicas = ['login', 'registro', 'index', '']
+const usuario = obtenerUsuario()
 
-if (!paginasPublicas.includes(paginaActual)) {
+if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
   if (!usuario) {
     location.replace('login.html')
     throw new Error('Sin sesión')
   }
-
-  const rolUsuario = usuario.role ?? usuario.rol
-  if (!puedeEntrar(paginaActual, rolUsuario)) {
+  if (!puedeEntrar(paginaActual, usuario.role ?? usuario.rol)) {
     location.replace('home.html')
     throw new Error('Sin permiso para esta página')
   }
@@ -20,118 +18,180 @@ if (!paginasPublicas.includes(paginaActual)) {
 
 export function formatearFecha(fecha) {
   if (!fecha) return 'N/D'
-  const base = String(fecha).includes('T') ? String(fecha) : `${fecha}T00:00`
-  const d = new Date(base)
-  if (Number.isNaN(d.getTime())) return String(fecha)
-  return d.toLocaleDateString('es-MX', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  const d = new Date(String(fecha).includes('T') ? String(fecha) : `${fecha}T00:00`)
+  return Number.isNaN(d.getTime())
+    ? String(fecha)
+    : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-export function iniciales(nombre) {
-  return String(nombre || '')
+export const iniciales = (nombre) =>
+  String(nombre || '')
     .trim()
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((palabra) => palabra[0])
+    .map((p) => p[0])
     .join('')
     .toUpperCase() || 'U'
+
+const el = (tag, { text, html, attrs = {}, dataset = {}, ...props } = {}, hijos = []) => {
+  const node = document.createElement(tag)
+  if (text !== undefined) node.textContent = text
+  if (html !== undefined) node.innerHTML = html
+  Object.assign(node, props)
+  Object.entries(dataset).forEach(([k, v]) => {
+    node.dataset[k] = v
+  })
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v))
+  if (hijos.length) node.append(...hijos)
+  return node
 }
 
-export function crearEtiqueta(texto) {
-  const etiqueta = document.createElement('span')
-  const clase = String(texto).toLowerCase().replace('en ', '').replace(/\s+/g, '-')
-  etiqueta.className = `etiqueta etiqueta-${clase}`
-  etiqueta.textContent = texto
-  return etiqueta
-}
-
-export function claseEstado(estado = '') {
-  const limpio = String(estado)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+export const crearEtiqueta = (texto) => {
+  const slug = String(texto || '')
     .trim()
+    .toLowerCase()
+    .replace(/^en\s+/, '')
+    .replace(/\s+/g, '-')
+  return el('span', { className: `etiqueta etiqueta-${slug}`, text: texto })
+}
 
-  if (['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo'].includes(limpio)) {
-    return 'estado-pill estado-cancelada'
+const ESTADOS = [
+  ['estado-pill estado-cancelada', ['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo']],
+  ['estado-pill estado-pendiente', ['pendiente', 'en proceso', 'proceso', 'regular', 'programada']],
+  ['estado-pill estado-info', ['en revision', 'revision', 'asignado', 'asignada']],
+]
+
+export const claseEstado = (estado = '') => {
+  const limpio = normalizarRol(estado)
+  return ESTADOS.find(([, list]) => list.includes(limpio))?.[0] ?? 'estado-pill'
+}
+
+const MENU_ENTRADAS = [
+  [null, 'Inicio', [['Inicio', 'home']]],
+  ['menu-equipos', 'Equipos', [['Inventario de Equipos', 'equipos'], ['Historial de Equipos', 'historial-equipos'], ['Registrar Equipo', 'formulario-equipo']]],
+  ['menu-taller', 'Taller', [['Reparaciones', 'reparaciones'], ['Diagnósticos', 'diagnosticos'], ['Componentes / Refacciones', 'componentes']]],
+  ['menu-operacion', 'Operación', [['Solicitudes', 'solicitudes'], ['Donaciones', 'donaciones'], ['Asignaciones', 'asignaciones'], ['Beneficiarios', 'beneficiarios'], ['Evaluaciones', 'evaluaciones']]],
+  ['menu-admin', 'Administración', [['Usuarios', 'usuarios-lista'], ['Nuevo Usuario', 'usuario-form']]],
+]
+
+const MENUS = [
+  ['.nav-dropdown', '.nav-dropdown-toggle'],
+  ['.card-dropdown', '.card-dropdown-btn'],
+]
+
+const setOpen = (item, btnSel, open) => {
+  item.classList.toggle('open', open)
+  item.querySelector(btnSel)?.setAttribute('aria-expanded', String(open))
+}
+
+const cerrarMenus = (excepto = null) =>
+  MENUS.forEach(([itemSel, btnSel]) =>
+    document.querySelectorAll(`${itemSel}.open`).forEach((item) => item !== excepto && setOpen(item, btnSel, false))
+  )
+
+const alternar = (item, btnSel, e) => {
+  e?.preventDefault()
+  e?.stopPropagation()
+  const open = !item.classList.contains('open')
+  cerrarMenus(open ? item : null)
+  setOpen(item, btnSel, open)
+}
+
+let eventosListos = false
+const enlazarEventos = () => {
+  if (eventosListos) return
+  document.addEventListener('click', (e) => {
+    for (const [itemSel, btnSel] of MENUS) {
+      const item = e.target.closest(btnSel)?.closest(itemSel)
+      if (item) return alternar(item, btnSel, e)
+    }
+    if (!MENUS.some(([itemSel]) => e.target.closest(itemSel))) cerrarMenus()
+  })
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && cerrarMenus())
+  eventosListos = true
+}
+
+const linkNode = (texto, pagina, clase, activa) =>
+  el('a', {
+    href: `/${pagina}.html`,
+    className: `${clase}${activa === pagina ? ' activo' : ''}`,
+    dataset: { pagina },
+    text: texto,
+  })
+
+function construirGrupo([id, texto, items], permitidos, activa) {
+  if (!id) {
+    const [[label, pagina]] = permitidos
+    return el('li', { className: 'nav-item' }, [linkNode(label, pagina, 'nav-link', activa)])
   }
-  if (['pendiente', 'en proceso', 'proceso', 'regular', 'programada'].includes(limpio)) {
-    return 'estado-pill estado-pendiente'
+  const li = el('li', { className: 'nav-item nav-dropdown' })
+  const btn = el('button', {
+    type: 'button',
+    className: `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`,
+    attrs: { 'aria-expanded': 'false', 'aria-controls': id },
+    html: `<span>${texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+  })
+  btn.addEventListener('click', (e) => alternar(li, '.nav-dropdown-toggle', e))
+  const submenu = el(
+    'ul',
+    { id, className: 'nav-submenu' },
+    permitidos.map(([label, p]) => el('li', {}, [linkNode(label, p, 'nav-submenu-link', activa)]))
+  )
+  return li.append(btn, submenu), li
+}
+
+function renderizarMenu(rolActual) {
+  const navList = document.getElementById('header-nav-links')
+  if (!navList) return
+  const activa = paginaActual || 'home'
+  const nodos = MENU_ENTRADAS.flatMap((entrada) => {
+    const permitidos = entrada[2].filter(([, p]) => puedeEntrar(p, rolActual))
+    return permitidos.length ? [construirGrupo(entrada, permitidos, activa)] : []
+  })
+  navList.replaceChildren(...nodos)
+  enlazarEventos()
+}
+
+const cargarParcial = async (id, ruta) => {
+  const cont = document.getElementById(id)
+  if (!cont) return
+  try {
+    const res = await fetch(ruta)
+    if (res.ok) cont.innerHTML = await res.text()
+  } catch {
+    // Parcial opcional
   }
-  if (['en revision', 'revision', 'asignado', 'asignada'].includes(limpio)) {
-    return 'estado-pill estado-info'
-  }
-  return 'estado-pill'
 }
 
 export async function cargarParciales({ mostrarNav = true } = {}) {
-  const headerCont = document.getElementById('header-container')
-  const footerCont = document.getElementById('footer-container')
+  await Promise.all([
+    cargarParcial('header-container', './partials/header.html'),
+    cargarParcial('footer-container', './partials/footer.html'),
+  ])
+  if (!mostrarNav) document.querySelector('.menu')?.setAttribute('hidden', '')
 
-  if (headerCont) {
-    try {
-      const res = await fetch('./partials/header.html')
-      if (res.ok) headerCont.innerHTML = await res.text()
-    } catch {
-      // Si el header ya está en el HTML o falla la carga, no rompe el flujo
-    }
-  }
-
-  if (footerCont) {
-    try {
-      const res = await fetch('./partials/footer.html')
-      if (res.ok) footerCont.innerHTML = await res.text()
-    } catch {
-      // No rompe el flujo si no hay footer parcial
-    }
-  }
-
-  if (!mostrarNav) {
-    document.querySelector('.menu')?.setAttribute('hidden', '')
-  }
-
-  const sesionActual = obtenerUsuario()
-  if (sesionActual) {
-    const nombreMostrar =
-      sesionActual.name ??
-      [sesionActual.nombre_usuario ?? sesionActual.Nombre_Usuario, sesionActual.apellido ?? sesionActual.Apellido]
-        .filter(Boolean)
-        .join(' ') ??
-      sesionActual.correo ??
-      sesionActual.email ??
+  const sesion = obtenerUsuario()
+  if (sesion) {
+    const nombre =
+      sesion.name ??
+      [sesion.nombre_usuario ?? sesion.Nombre_Usuario, sesion.apellido ?? sesion.Apellido].filter(Boolean).join(' ') ??
+      sesion.correo ??
+      sesion.email ??
       'Usuario'
-
     const elNombre = document.querySelector('#nombre-usuario')
     const elAvatar = document.querySelector('#avatar-usuario')
-    const btnCerrar = document.querySelector('#cerrar-sesion')
-
-    if (elNombre) elNombre.textContent = nombreMostrar
-    if (elAvatar) elAvatar.textContent = iniciales(nombreMostrar)
-    if (btnCerrar) {
-      btnCerrar.addEventListener('click', (e) => {
-        e.preventDefault()
-        cerrarSesion()
-      })
-    }
-
-    const rolActual = sesionActual.role ?? sesionActual.rol
-    for (const enlace of document.querySelectorAll('.menu a')) {
-      const href = enlace.getAttribute('href')
-      if (!href || href === '#') continue
-      const pagina = href.split('/').pop().split('?')[0].replace('.html', '')
-      if (!puedeEntrar(pagina, rolActual)) {
-        enlace.closest('li')?.remove()
-        enlace.remove()
-      }
-    }
+    if (elNombre) elNombre.textContent = nombre
+    if (elAvatar) elAvatar.textContent = iniciales(nombre)
+    document.querySelector('#cerrar-sesion')?.addEventListener('click', (e) => {
+      e.preventDefault()
+      cerrarSesion()
+    })
+    renderizarMenu(sesion.role ?? sesion.rol)
+  } else {
+    enlazarEventos()
   }
 
   const seccion = document.body.dataset.seccion
-  if (seccion) {
-    document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
-  }
+  if (seccion) document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
 }
