@@ -16,10 +16,9 @@ if (!PAGINAS_PUBLICAS.includes(paginaActual)) {
   }
 }
 
-function normalizarTexto(valor = '', { quitarAcentos = false } = {}) {
-  const base = String(valor ?? '').toLowerCase().trim()
-  if (!quitarAcentos) return base
-  return base.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const normalizar = (val = '', sinAcentos = false) => {
+  const s = String(val ?? '').toLowerCase().trim()
+  return sinAcentos ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s
 }
 
 export function formatearFecha(fecha) {
@@ -46,31 +45,20 @@ export function iniciales(nombre) {
 
 export function crearEtiqueta(texto) {
   const etiqueta = document.createElement('span')
-  const slug = normalizarTexto(texto).replace(/^en\s+/, '').replace(/\s+/g, '-')
-  etiqueta.className = `etiqueta etiqueta-${slug}`
+  etiqueta.className = `etiqueta etiqueta-${normalizar(texto).replace(/^en\s+/, '').replace(/\s+/g, '-')}`
   etiqueta.textContent = texto
   return etiqueta
 }
 
-const ESTADOS_CLASE = [
-  {
-    clase: 'estado-pill estado-cancelada',
-    valores: ['cancelada', 'cancelado', 'rechazada', 'rechazado', 'critico', 'deficiente', 'inactivo'],
-  },
-  {
-    clase: 'estado-pill estado-pendiente',
-    valores: ['pendiente', 'en proceso', 'proceso', 'regular', 'programada'],
-  },
-  {
-    clase: 'estado-pill estado-info',
-    valores: ['en revision', 'revision', 'asignado', 'asignada'],
-  },
-]
+const MAPA_ESTADOS = [
+  ['estado-pill estado-cancelada', 'cancelada,cancelado,rechazada,rechazado,critico,deficiente,inactivo'],
+  ['estado-pill estado-pendiente', 'pendiente,en proceso,proceso,regular,programada'],
+  ['estado-pill estado-info', 'en revision,revision,asignado,asignada'],
+].map(([clase, lista]) => [clase, lista.split(',')])
 
 export function claseEstado(estado = '') {
-  const limpio = normalizarTexto(estado, { quitarAcentos: true })
-  const coincidencia = ESTADOS_CLASE.find((grupo) => grupo.valores.includes(limpio))
-  return coincidencia ? coincidencia.clase : 'estado-pill'
+  const limpio = normalizar(estado, true)
+  return MAPA_ESTADOS.find(([, estados]) => estados.includes(limpio))?.[0] ?? 'estado-pill'
 }
 
 const MENU = [
@@ -118,7 +106,7 @@ const MENU = [
   },
 ]
 
-const TIPOS_MENU = [
+const SELECTORES_MENU = [
   ['.nav-dropdown', '.nav-dropdown-toggle'],
   ['.card-dropdown', '.card-dropdown-btn'],
 ]
@@ -129,7 +117,7 @@ function setOpen(el, btnSelector, open) {
 }
 
 function cerrarMenus(excepto = null) {
-  for (const [itemSel, btnSel] of TIPOS_MENU) {
+  for (const [itemSel, btnSel] of SELECTORES_MENU) {
     for (const el of document.querySelectorAll(`${itemSel}.open`)) {
       if (el !== excepto) setOpen(el, btnSel, false)
     }
@@ -142,34 +130,42 @@ function alternarMenu(contenedor, btnSelector) {
   setOpen(contenedor, btnSelector, abrir)
 }
 
+function crearElemento(tag, props = {}, hijos = []) {
+  const el = document.createElement(tag)
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'dataset') Object.assign(el.dataset, v)
+    else el[k] = v
+  }
+  el.append(...hijos)
+  return el
+}
+
 function crearItemLink(texto, pagina, claseLink, activa) {
-  const li = document.createElement('li')
-  const a = document.createElement('a')
-  a.href = `/${pagina}.html`
-  a.className = `${claseLink}${activa === pagina ? ' activo' : ''}`
-  a.dataset.pagina = pagina
-  a.textContent = texto
-  li.appendChild(a)
-  return li
+  const enlace = crearElemento(
+    'a',
+    {
+      href: `/${pagina}.html`,
+      className: `${claseLink}${activa === pagina ? ' activo' : ''}`,
+      dataset: { pagina },
+      textContent: texto,
+    }
+  )
+  return crearElemento('li', {}, [enlace])
 }
 
 function crearDropdown(grupo, permitidos, activa) {
-  const li = document.createElement('li')
-  li.className = 'nav-item nav-dropdown'
-
-  const btn = document.createElement('button')
-  btn.type = 'button'
-  btn.className = `nav-link nav-dropdown-toggle${permitidos.some(([, p]) => p === activa) ? ' activo' : ''}`
+  const estaActivo = permitidos.some(([, p]) => p === activa)
+  const btn = crearElemento('button', {
+    type: 'button',
+    className: `nav-link nav-dropdown-toggle${estaActivo ? ' activo' : ''}`,
+    innerHTML: `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`,
+  })
   btn.setAttribute('aria-expanded', 'false')
   btn.setAttribute('aria-controls', grupo.id)
-  btn.innerHTML = `<span>${grupo.texto}</span><span class="nav-caret" aria-hidden="true">▾</span>`
 
-  const submenu = document.createElement('ul')
-  submenu.className = 'nav-submenu'
-  submenu.id = grupo.id
-  for (const [texto, pagina] of permitidos) {
-    submenu.appendChild(crearItemLink(texto, pagina, 'nav-submenu-link', activa))
-  }
+  const subLinks = permitidos.map(([texto, p]) => crearItemLink(texto, p, 'nav-submenu-link', activa))
+  const submenu = crearElemento('ul', { className: 'nav-submenu', id: grupo.id }, subLinks)
+  const li = crearElemento('li', { className: 'nav-item nav-dropdown' }, [btn, submenu])
 
   btn.addEventListener('click', (e) => {
     e.preventDefault()
@@ -177,7 +173,6 @@ function crearDropdown(grupo, permitidos, activa) {
     alternarMenu(li, '.nav-dropdown-toggle')
   })
 
-  li.append(btn, submenu)
   return li
 }
 
@@ -193,8 +188,7 @@ function enlazarEventos() {
       alternarMenu(card, '.card-dropdown-btn')
       return
     }
-    const dentroDeMenu = TIPOS_MENU.some(([sel]) => e.target.closest(sel))
-    if (!dentroDeMenu) cerrarMenus()
+    if (!SELECTORES_MENU.some(([sel]) => e.target.closest(sel))) cerrarMenus()
   })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cerrarMenus()
@@ -202,26 +196,23 @@ function enlazarEventos() {
   eventosListos = true
 }
 
+function construirItemMenu(grupo, rolActual, activa) {
+  if (grupo.tipo === 'link') {
+    if (!puedeEntrar(grupo.pagina, rolActual)) return null
+    const item = crearItemLink(grupo.texto, grupo.pagina, 'nav-link', activa)
+    item.classList.add('nav-item')
+    return item
+  }
+  const permitidos = grupo.items.filter(([, p]) => puedeEntrar(p, rolActual))
+  return permitidos.length ? crearDropdown(grupo, permitidos, activa) : null
+}
+
 function renderizarMenu(rolActual) {
   const navList = document.getElementById('header-nav-links')
   if (!navList) return
-  navList.innerHTML = ''
   const activa = paginaActual || 'home'
-
-  for (const grupo of MENU) {
-    if (grupo.tipo === 'link') {
-      if (!puedeEntrar(grupo.pagina, rolActual)) continue
-      const item = crearItemLink(grupo.texto, grupo.pagina, 'nav-link', activa)
-      item.classList.add('nav-item')
-      navList.appendChild(item)
-      continue
-    }
-
-    const permitidos = grupo.items.filter(([, pagina]) => puedeEntrar(pagina, rolActual))
-    if (!permitidos.length) continue
-    navList.appendChild(crearDropdown(grupo, permitidos, activa))
-  }
-
+  const items = MENU.map((g) => construirItemMenu(g, rolActual, activa)).filter(Boolean)
+  navList.replaceChildren(...items)
   enlazarEventos()
 }
 
@@ -236,16 +227,14 @@ async function cargarParcial(id, ruta) {
   }
 }
 
-function hidratarSesion(sesion) {
-  const nombre =
-    sesion.name ??
-    ([sesion.nombre_usuario ?? sesion.Nombre_Usuario, sesion.apellido ?? sesion.Apellido]
-      .filter(Boolean)
-      .join(' ') ||
-      sesion.correo ||
-      sesion.email ||
-      'Usuario')
+function resolverNombreUsuario(s) {
+  const nombre = s.nombre_usuario ?? s.Nombre_Usuario
+  const apellido = s.apellido ?? s.Apellido
+  return s.name ?? ([nombre, apellido].filter(Boolean).join(' ') || s.correo || s.email || 'Usuario')
+}
 
+function hidratarSesion(sesion) {
+  const nombre = resolverNombreUsuario(sesion)
   const elNombre = document.querySelector('#nombre-usuario')
   const elAvatar = document.querySelector('#avatar-usuario')
   if (elNombre) elNombre.textContent = nombre
@@ -268,14 +257,9 @@ export async function cargarParciales({ mostrarNav = true } = {}) {
   if (!mostrarNav) document.querySelector('.menu')?.setAttribute('hidden', '')
 
   const sesion = obtenerUsuario()
-  if (sesion) {
-    hidratarSesion(sesion)
-  } else {
-    enlazarEventos()
-  }
+  if (sesion) hidratarSesion(sesion)
+  else enlazarEventos()
 
   const seccion = document.body.dataset.seccion
-  if (seccion) {
-    document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
-  }
+  if (seccion) document.querySelector(`.menu a[data-seccion="${seccion}"]`)?.classList.add('activo')
 }
